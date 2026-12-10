@@ -1,6 +1,6 @@
 /* Animações compartilhadas. As específicas ficam no CSS de cada componente. */
-@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.fade{animation:fadeUp .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.fade{animation:fadeUp .5s cubic-bezier(0,0,.58,1) both;animation-delay:var(--d,0ms)}
 
 @media (prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}

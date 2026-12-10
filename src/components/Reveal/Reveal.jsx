@@ -8,7 +8,7 @@ export default function Reveal({ as: Tag = 'div', delay = 0, className = '', chi
   useEffect(() => {
     const el = ref.current
     if (!el || !('IntersectionObserver' in window)) return setShown(true)
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect() } }, { threshold: 0.15 })
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect() } }, { threshold: 0.2 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
