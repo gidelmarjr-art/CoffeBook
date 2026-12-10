@@ -6,12 +6,12 @@ import fallbackImg from '../../assets/photos/latte-1.webp'
 const Mug3D = forwardRef(function Mug3D({ method, label }, ref) {
   const canvasRef = useRef(null)
   const apiRef = useRef(null)
-  const queued = useRef({ target: 0, view: 0, method })
+  const queued = useRef({ target: 0, progress: 0, method })
   const [failed, setFailed] = useState(false)
 
   useImperativeHandle(ref, () => ({
     setTarget: (f) => { queued.current.target = f; apiRef.current?.setTarget(f) },
-    setView: (p) => { queued.current.view = p; apiRef.current?.setView(p) },
+    setProgress: (p) => { queued.current.progress = p; apiRef.current?.setProgress(p) },
     setPointer: (x, y) => apiRef.current?.setPointer(x, y),
   }), [])
 
@@ -31,10 +31,10 @@ const Mug3D = forwardRef(function Mug3D({ method, label }, ref) {
         apiRef.current = api
         api.setMethod(queued.current.method)
         api.setTarget(queued.current.target)
-        api.setView(queued.current.view)
-        io = new IntersectionObserver(([e]) => api.setActive(e.isIntersecting))
+        api.setProgress(queued.current.progress)
+        io = new IntersectionObserver(([e]) => api.setActive(e.isIntersecting && !document.hidden))
         io.observe(canvas)
-        const onVis = () => api.setActive(!document.hidden && canvas.getBoundingClientRect().bottom > 0)
+        const onVis = () => { const b = canvas.getBoundingClientRect(); api.setActive(!document.hidden && b.bottom > 0 && b.top < window.innerHeight) }
         document.addEventListener('visibilitychange', onVis)
         api._off = () => document.removeEventListener('visibilitychange', onVis)
       })

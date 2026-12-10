@@ -1,0 +1,37 @@
+/* cabeçalho centralizado, usado pelas seções no estilo cardápio */
+.section-head { max-width: 620px; margin: 0 auto 64px; text-align: center; }
+.section-head h2 { font-size: var(--step-head); }
+.section-head p { margin-top: 20px; color: var(--muted); }
+
+.favs { padding: 180px var(--pad) 160px; }
+.favs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fav { display: flex; flex-direction: column; }
+.fav-img { aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--surface); }
+.fav-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease-out); }
+.fav:hover .fav-img img { transform: scale(1.05); }
+.fav-body { padding-top: 18px; }
+.fav-top { display: flex; justify-content: space-between; font-size: var(--step-small); color: var(--muted); }
+.fav-top strong { color: var(--ink); font-weight: 600; font-size: var(--step-body); }
+.fav h3 { margin-top: 6px; font-size: var(--step-lead); line-height: 1.2; }
+.fav-desc { margin-top: 8px; font-size: var(--step-small); color: var(--muted); line-height: 1.5; }
+.favs-more { display: flex; justify-content: center; margin-top: 72px; }
+
+@media (max-width: 1100px) {
+  .favs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .favs { padding: 120px 0 100px; }
+  .section-head { padding: 0 20px; margin-bottom: 40px; }
+  .favs-grid { gap: 32px 14px; padding: 0 20px; }
+  .fav-img { border-radius: 12px; }
+  .fav h3 { font-size: var(--step-body); }
+  .fav-desc { display: none; }
+  .favs-more { padding: 0 20px; margin-top: 48px; }
+}

@@ -1,7 +1,8 @@
 import Hero from '../../components/Hero/Hero.jsx'
-import Cardapio from '../../components/Cardapio/Cardapio.jsx'
+import Favoritos from '../../components/Favoritos/Favoritos.jsx'
+import Historia from '../../components/Historia/Historia.jsx'
 import Agenda from '../../components/Agenda/Agenda.jsx'
-import Carta from '../../components/Carta/Carta.jsx'
+import Depoimentos from '../../components/Depoimentos/Depoimentos.jsx'
 import Duvidas from '../../components/Duvidas/Duvidas.jsx'
 import Pedidos from '../../components/Pedidos/Pedidos.jsx'
 
@@ -9,9 +10,10 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Cardapio />
+      <Favoritos />
+      <Historia />
       <Agenda />
-      <Carta />
+      <Depoimentos />
       <Duvidas />
       <Pedidos />
     </>
