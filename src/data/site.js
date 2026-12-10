@@ -30,10 +30,10 @@ export const methods = [
 ]
 
 export const events = [
-  { name: 'Clube do livro', desc: 'Encontros quinzenais para ler, conversar e tomar café.' },
-  { name: 'Degustação de cafés', desc: 'Prove grãos e métodos de extração.' },
-  { name: 'Sarau e música ao vivo', desc: 'Poesia, violão e boas histórias nas noites de sexta.' },
-  { name: 'Troca de livros', desc: 'Leve um livro, traga outro. A estante é de todo mundo.' },
+  { name: 'Clube do livro', when: 'Sábados alternados, 16h', desc: 'Um livro por mês, dois encontros na mesa grande. A primeira xícara de quem leva o livro do mês é por conta da casa.' },
+  { name: 'Degustação de cafés', when: 'Primeira quinta do mês, 19h', desc: 'Três grãos, três métodos. Você prova lado a lado e descobre de qual gosta mais, e por quê.' },
+  { name: 'Sarau', when: 'Sextas, 20h', desc: 'Poesia, violão e boas histórias. O microfone fica aberto para quem quiser ler alguma coisa.' },
+  { name: 'Troca de livros', when: 'Todos os dias, no horário da casa', desc: 'Leve um livro, traga outro. A estante é de todo mundo e muda toda semana.' },
 ]
 
 export const contact = { phone: '(00) 90000-0000', email: 'contato@coffebook.example' }

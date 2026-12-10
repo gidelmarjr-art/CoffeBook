@@ -1,10 +1,21 @@
-/* PALETA DO COFFEBOOK (projeto fictício de portfólio). Ajuste as cores só aqui. */
+/* PALETA DO COFFEBOOK (projeto fictício de portfólio). Ajuste as cores só aqui.
+   Proporção: papel cinza-quente como fundo, café torrado como tinta, um campo escuro e um campo torrado. */
 :root{
-  --brand:#9c6238;                  /* marrom café: cor principal */
-  --white:#ffffff;
-  --tint:#f7efe8;                   /* tom bem clarinho do marrom, para alternar seções */
-  --ink:#20150f;                    /* texto */
-  --muted:#6a5a50;                  /* texto de apoio */
-  --line:rgba(32,21,15,.16);        /* filetes */
-  --hero-gradient:linear-gradient(180deg,#9c6238 0%,#ffffff 100%); /* de cima para baixo */
+  --bg:#e4e2df;          /* fundo: papel cinza-quente */
+  --surface:#d7d3cf;     /* um degrau de tom acima do fundo */
+  --ink:#2a140c;         /* texto e botões: espresso */
+  --muted:#5f4337;       /* texto secundário (contraste AA sobre o fundo) */
+  --accent:#8a3a1c;      /* torra: ação principal e um detalhe */
+  --accent-ink:#f3ece4;
+  --field:#2a140c;       /* campo escuro */
+  --field-ink:#ebe7e3;
+  --field-muted:#bfb0a5;
+  --field-2:#8a3a1c;     /* campo torrado */
+  --field-2-ink:#f6eee5;
+
+  /* nomes antigos ainda usados pela página de cardápio */
+  --brand:var(--accent);
+  --white:var(--bg);
+  --tint:var(--surface);
+  --line:rgba(42,20,12,.16);
 }

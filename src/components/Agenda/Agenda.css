@@ -1,0 +1,58 @@
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } }
+.agenda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 88svh;
+  background: var(--field);
+  color: var(--field-ink);
+}
+.agenda-photo { padding: 40px; align-self: center; }
+.agenda-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.agenda-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 80px var(--pad) 40px 24px;
+}
+.agenda h2 { font-size: var(--step-head); }
+.agenda-tabs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 32px; }
+.agenda-tabs button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--field-muted);
+  font: inherit;
+  font-size: var(--step-body);
+  cursor: pointer;
+  transition: color .2s;
+}
+.agenda-tabs button:hover, .agenda-tabs button.on { color: var(--field-ink); }
+.agenda-tabs button.on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.agenda-panel { max-width: 34ch; animation: panelIn .45s var(--ease-out); }
+.agenda-panel h3 { font-size: var(--step-head); }
+.agenda-when { margin: 16px 0 24px; font-size: var(--step-lead); font-style: italic; color: var(--field-muted); }
+.agenda-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.agenda-cells a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: 0 22px;
+  background: #3d2318;
+  color: var(--field-ink);
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+.agenda-cells a:first-child { background: var(--field-ink); color: var(--field); }
+.agenda-cells a:hover { background: var(--accent); color: var(--accent-ink); }
+.agenda-cells svg { transition: transform .3s var(--ease-out); }
+.agenda-cells a:hover svg { transform: translate(3px, -3px); }
+
+@media (max-width: 900px) {
+  .agenda { grid-template-columns: 1fr; }
+  .agenda-photo { padding: 16px 16px 0; }
+  .agenda-col { padding: 48px 20px 24px; }
+  .agenda-cells { grid-template-columns: 1fr; }
+  .agenda-cells a { min-height: 60px; }
+}

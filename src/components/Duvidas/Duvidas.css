@@ -1,0 +1,46 @@
+.duvidas {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+  padding: 0 var(--pad) 0;
+  background: var(--surface);
+}
+.duvidas-col { grid-column: 1 / 6; padding: 160px 0; }
+.duvidas h2 { font-size: var(--step-head); }
+.duvidas-facts { margin-top: 32px; display: grid; gap: 6px; font-size: var(--step-body); }
+.duvidas-list { margin-top: 56px; display: grid; gap: 28px; }
+.duvidas details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  font-size: 1.25rem;
+  letter-spacing: -.01em;
+  cursor: pointer;
+  list-style: none;
+  transition: color .2s;
+}
+.duvidas details summary::-webkit-details-marker { display: none; }
+.duvidas details summary:hover { color: var(--accent); }
+.duvidas details svg { flex: none; transition: transform .3s var(--ease-out); }
+.duvidas details[open] svg { transform: rotate(180deg); }
+.duvidas details p { margin-top: 10px; max-width: 46ch; color: var(--muted); }
+.duvidas-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 56px; }
+
+.duvidas-photos { grid-column: 7 / 13; position: relative; padding-bottom: 80px; }
+.duvidas-tall { margin-right: calc(var(--pad) * -1); }
+.duvidas-tall img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 55% 50%; }
+.duvidas-square { position: absolute; left: -40px; bottom: 40px; width: 36%; }
+.duvidas-square img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+
+@media (max-width: 900px) {
+  .duvidas { display: flex; flex-direction: column-reverse; padding: 0 20px; }
+  .duvidas-col { padding: 48px 0 96px; }
+  .duvidas-photos { padding: 0; margin: 0 -20px; }
+  .duvidas-tall { margin: 0; }
+  .duvidas-tall img { aspect-ratio: 4 / 5; }
+  .duvidas-square { left: auto; right: 16px; bottom: -32px; width: 38%; }
+  .duvidas-list { gap: 24px; }
+  .duvidas-actions .btn { width: 100%; }
+}
