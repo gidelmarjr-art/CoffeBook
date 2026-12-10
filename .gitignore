@@ -37,3 +37,5 @@ coverage/
 *.sw?
 .DS_Store
 Thumbs.db
+
+.taste-skill/
