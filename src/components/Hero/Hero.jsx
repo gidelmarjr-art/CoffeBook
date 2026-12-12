@@ -35,7 +35,7 @@ export default function Hero() {
       const run = Math.max(1, r.height - window.innerHeight)
       const p = clamp(-r.top / run)
       mugRef.current?.setProgress(p)
-      mugRef.current?.setTarget(clamp((p - 0.52) / 0.36) * brewRef.current.fill)
+      mugRef.current?.setTarget(clamp((p - 0.5) / 0.36) * brewRef.current.fill)
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(update) }
     const onPointer = (e) => mugRef.current?.setPointer((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2)
