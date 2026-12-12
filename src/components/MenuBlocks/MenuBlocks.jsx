@@ -21,12 +21,19 @@ function Photo({ name, alt, ratio, natural }) {
   )
 }
 
+// Miniatura ao lado de itens de lista. Só aparece quando o arquivo já existe em assets/menu.
+function Thumb({ name, alt }) {
+  const src = name && img(name)
+  if (!src) return null
+  return <span className="mthumb"><img src={src} alt={alt || ''} loading="lazy" /></span>
+}
+
 function Cards({ b }) {
   return (
     <div className={`mcards ${b.layout === 'side' ? 'side' : ''} ratio-${b.ratio || 'wide'}`} style={{ '--cols': b.cols }}>
       {b.items.map((it, i) => (
         <article className="mcard" key={it.name + i}>
-          {it.img && <Photo name={it.img} alt={it.name} ratio={b.ratio === 'brunch' ? 'brunch' : b.ratio} natural={it.natural} />}
+          {it.img && <Photo name={it.img} alt={it.name} ratio={b.ratio === 'none' ? 'sq' : b.ratio} natural={it.natural} />}
           {(it.name || it.desc || it.price || it.prices || it.bullets) && (
             <div className="mcard-body">
               {it.name && <h3>{it.name}{it.badges && <Badges list={it.badges} />}</h3>}
@@ -51,7 +58,8 @@ function List({ b }) {
       {b.sub && <p className="desc">{b.sub}</p>}
       <ul className={`mlist-items cols-${b.cols || 1} ${b.layout || ''}`}>
         {b.items.map((it) => (
-          <li key={it.name}>
+          <li key={it.name} className={it.img && img(it.img) ? 'has-thumb' : undefined}>
+            <Thumb name={it.img} alt={it.name} />
             <div>
               <strong>{it.name}{it.badges && <Badges list={it.badges} />}</strong>
               {it.desc && <p className="desc">{it.desc}</p>}
@@ -77,6 +85,7 @@ export default function Block({ b }) {
             <div className="head-items">
               {b.items.map((it) => (
                 <div key={it.name}>
+                  <Thumb name={it.img} alt={it.name} />
                   <strong>{it.name}</strong>
                   {it.desc && <p className="desc">{it.desc}</p>}
                   <Price v={it.price} />
