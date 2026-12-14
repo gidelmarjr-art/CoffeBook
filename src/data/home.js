@@ -1,14 +1,13 @@
 // Conteúdo da página inicial (CoffeBook é FICTÍCIO; nomes e textos são exemplos para portfólio).
 // Preços e volumes batem com src/data/menu.js.
 
-// Preparos que o visitante escolhe ao lado da caneca 3D.
-// fill = volume ÷ 300 ml (capacidade da caneca); color/crema = cor do café na cena.
+// Preparos que o visitante escolhe ao lado do copo 3D. sleeve = cor da cinta do copo na cena.
 export const brews = [
-  { id: 'prensa', img: 'prensa', name: 'Prensa francesa', volume: '300 ml', price: 'R$17', fill: 1, color: '#2a1408', crema: '#a8774f',
+  { id: 'prensa', img: 'prensa', name: 'Prensa francesa', volume: '300 ml', price: 'R$17', sleeve: '#a0441c',
     desc: 'Quatro minutos de infusão. Corpo denso, aroma de chocolate e uma borra fina no fundo.' },
-  { id: 'v60', img: 'v60', name: 'Hario V60', volume: '150 ml', price: 'R$14', fill: 0.5, color: '#4a2410', crema: '#a87346',
+  { id: 'v60', img: 'v60', name: 'Hario V60', volume: '150 ml', price: 'R$14', sleeve: '#b98a57',
     desc: 'Filtrado em papel, servido limpo. Dá para ver a luz atravessar a xícara.' },
-  { id: 'coador', img: 'coado', name: 'Coador de pano', volume: '80 ml', price: 'R$7', fill: 0.27, color: '#3d1d0c', crema: '#9b6a44',
+  { id: 'coador', img: 'coado', name: 'Coador de pano', volume: '80 ml', price: 'R$7', sleeve: '#3d5546',
     desc: 'O jeito da casa da avó: doce, leve e passado na hora, no pano que a gente ferve todo dia.' },
 ]
 
@@ -36,9 +35,34 @@ export const highlights = [
   { name: 'Bolo de chocolate', cat: 'Doce', price: 'R$12', img: 'bolo', desc: 'Fatia com calda quente de chocolate por cima.' },
 ]
 
-// Depoimentos em cards. Todos FICTÍCIOS (projeto de portfólio).
+// Depoimentos no carrossel. Todos FICTÍCIOS (projeto de portfólio). stars: nota de 0 a 5.
 export const reviews = [
-  { name: 'Camila Torres', role: 'Frequenta o clube do livro', text: 'Vim pelo brunch e fiquei pelo clube do livro. Passei a tarde numa mesa perto da janela e ninguém me apressou.' },
-  { name: 'Rafael Mendes', role: 'Trabalha no Centro', text: 'O V60 daqui é o motivo de eu sair dez minutos mais cedo de casa. Limpo, doce e sempre na mesma medida.' },
-  { name: 'Beatriz Lima', role: 'Vem aos sábados', text: 'Deixei três livros na estante e levei dois. O waffle caprese sem glúten é o melhor que já comi na cidade.' },
+  { name: 'Camila Torres', role: 'Frequenta o clube do livro', stars: 5, text: 'Vim pelo brunch e fiquei pelo clube do livro. Passei a tarde numa mesa perto da janela e ninguém me apressou.' },
+  { name: 'Rafael Mendes', role: 'Trabalha no Centro', stars: 5, text: 'O V60 daqui é o motivo de eu sair dez minutos mais cedo de casa. Limpo, doce e sempre na mesma medida.' },
+  { name: 'Beatriz Lima', role: 'Vem aos sábados', stars: 4.5, text: 'Deixei três livros na estante e levei dois. O waffle caprese sem glúten é o melhor que já comi na cidade.' },
+  { name: 'Diego Fernandes', role: 'Pede pelo delivery', stars: 5, text: 'O brunch chega quentinho e bem embalado. O cappuccino da casa com canela virou o meu café de domingo.' },
+  { name: 'Luana Prado', role: 'Estudante', stars: 4.5, text: 'Tomada em todas as mesas, wi-fi que funciona e um chai latte que dura a tarde inteira de estudo.' },
+]
+
+// Filtros dos favoritos: cada aba junta categorias de highlights.
+export const highlightTabs = [
+  { label: 'Tudo', cats: null },
+  { label: 'Bebidas', cats: ['Café', 'Chá'] },
+  { label: 'Brunch e forno', cats: ['Brunch', 'Forno'] },
+  { label: 'Doces', cats: ['Sobremesa', 'Doce'] },
+]
+
+// Novidades do cardápio (cards com foto). Preços batem com src/data/menu.js.
+export const novidades = [
+  { name: 'Bowl de Pitaya', price: 'R$19', img: 'bowl-pitaya', desc: 'Pitaya batida com banana, finalizada com frutas frescas e granola crocante.' },
+  { name: 'French Toast', price: 'R$22', img: 'french-toast', desc: 'Pão brioche dourado na manteiga, com frutas da estação e um fio de mel.' },
+  { name: 'Matcha Gelado', price: 'R$22', img: 'matcha-gelado', desc: 'Matcha batido na hora sobre leite gelado e geleia de frutas vermelhas. 300 ml.' },
+]
+
+// Números da casa (contam ao aparecer na tela).
+export const numbers = [
+  { value: 6, suffix: '+', label: 'anos abrindo a porta às 7h30' },
+  { value: 3, suffix: '', label: 'métodos de café filtrado' },
+  { value: 88, suffix: '', label: 'itens no cardápio' },
+  { value: 7, suffix: '', label: 'dias por semana' },
 ]

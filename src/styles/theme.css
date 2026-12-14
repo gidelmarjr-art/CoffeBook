@@ -1,21 +1,27 @@
 /* PALETA DO COFFEBOOK (projeto fictício de portfólio). Ajuste as cores só aqui.
-   Proporção: papel cinza-quente como fundo, café torrado como tinta, um campo escuro e um campo torrado. */
+   Creme claro de fundo, faixas em bege rosado, texto café torrado e um tom de torra para ações. */
 :root{
-  --bg:#e4e2df;          /* fundo: papel cinza-quente */
-  --surface:#d7d3cf;     /* um degrau de tom acima do fundo */
-  --ink:#2a140c;         /* texto e botões: espresso */
-  --muted:#5f4337;       /* texto secundário (contraste AA sobre o fundo) */
-  --accent:#8a3a1c;      /* torra: ação principal e um detalhe */
-  --accent-ink:#f3ece4;
-  --field:#2a140c;       /* campo escuro */
-  --field-ink:#ebe7e3;
-  --field-muted:#bfb0a5;
-  --field-2:#8a3a1c;     /* campo torrado */
+  --bg:#fcf8f5;          /* fundo principal: creme quase branco */
+  --tint:#f5ebe4;        /* faixas alternadas */
+  --tint-2:#efe0d6;      /* cards sobre a faixa, hover */
+  --surface:#f8f0ea;     /* cards sobre o fundo principal */
+  --border:rgba(74,36,18,.12);
+  --ink:#2a140c;         /* títulos e texto forte */
+  --text:#5b463c;        /* texto corrido */
+  --muted:#7d665a;       /* texto secundário */
+  --accent:#a0441c;      /* torra: botões, selos e destaques */
+  --accent-soft:#f6e1d5; /* fundo dos botões suaves */
+  --accent-ink:#fff8f3;
+  --star:#d98a1f;
+
+  --field:#2a140c;       /* faixa escura da abertura (seção do preparo) */
+  --field-ink:#efe7e1;
+  --field-muted:#bfaea2;
+  --field-2:#8a3a1c;
   --field-2-ink:#f6eee5;
 
   /* nomes antigos ainda usados pela página de cardápio */
   --brand:var(--accent);
   --white:var(--bg);
-  --tint:var(--surface);
-  --line:rgba(42,20,12,.16);
+  --line:var(--border);
 }
