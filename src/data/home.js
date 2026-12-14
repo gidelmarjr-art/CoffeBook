@@ -30,10 +30,10 @@ export const highlights = [
   { name: 'Cappuccino da casa', cat: 'Café', price: 'R$15', img: 'cappuccino', desc: 'Leite, chocolate 50%, canela e um toque de baunilha. 220 ml.' },
   { name: 'Matcha latte', cat: 'Chá', price: 'R$18', img: 'matcha-latte', desc: 'Matcha batido na hora com leite vaporizado. 220 ml.' },
   { name: 'Brunch Capítulo 1', cat: 'Brunch', price: 'R$52', img: 'brunch-1', desc: 'Mini panquecas, mini waffles, ovos mexidos com bacon, parfait e suco ou cappuccino.' },
-  { name: 'Croissant de morango com chocolate', cat: 'Forno', price: 'R$24', img: 'croissant', desc: 'Folhado na manteiga, servido quente. Também nas versões caprese, peru e queijo, e banana com doce de leite.' },
-  { name: 'Waffle Caprese', cat: 'Brunch', price: 'R$36', img: 'waffle-1', desc: 'Ricota, pesto, tomate confit e rúcula. Peça a massa sem glúten e sem lactose.' },
-  { name: 'Affogato', cat: 'Sobremesa', price: 'R$18', img: 'affogato', desc: 'Sorvete de creme, espresso e biscoito crocante.' },
-  { name: 'Bolo vegano de banana', cat: 'Doce', price: 'R$11', img: 'bolo', desc: 'Úmido, com canela, sem nada de origem animal.' },
+  { name: 'Croissant de peru e queijo', cat: 'Forno', price: 'R$24', img: 'croissant', desc: 'Folhado na manteiga, servido quente. Também nas versões caprese, morango com chocolate, e banana com doce de leite.' },
+  { name: 'Waffle Sundae', cat: 'Sobremesa', price: 'R$28', img: 'waffle-2', desc: 'Morango, sorvete e calda quente de chocolate. Peça a massa sem glúten e sem lactose.' },
+  { name: 'Iced Coffee', cat: 'Café', price: 'R$15', img: 'iced-coffee', desc: 'Café gelado com leite e caramelo. 250 ml.' },
+  { name: 'Bolo de chocolate', cat: 'Doce', price: 'R$12', img: 'bolo', desc: 'Fatia com calda quente de chocolate por cima.' },
 ]
 
 // Depoimentos em cards. Todos FICTÍCIOS (projeto de portfólio).

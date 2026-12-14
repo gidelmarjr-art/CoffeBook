@@ -11,7 +11,7 @@ import equip from '../../assets/photos/equipamento.jpg'
 const strip = [
   [latte, 'Café com arte no leite'], [img('croissant'), 'Croissant'], [pour, 'Café passado no filtro'],
   [img('waffle-2'), 'Waffle doce'], [xicara, 'Café, chá e livro'], [img('panquecas'), 'Panquecas'],
-  [torra, 'Grãos na torra'], [img('matcha-latte'), 'Matcha latte'], [equip, 'Chaleira e moedor'], [img('affogato'), 'Affogato'],
+  [torra, 'Grãos na torra'], [img('matcha-latte'), 'Matcha latte'], [equip, 'Chaleira e moedor'], [img('iced-coffee'), 'Iced coffee'],
 ]
 
 export default function Pedidos() {

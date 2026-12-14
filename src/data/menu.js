@@ -1,7 +1,7 @@
 // =====================================================================
 // CARDÁPIO FICTÍCIO do CoffeBook (portfólio). Nomes, descrições e preços são exemplos.
 // Texto com *asteriscos* vira negrito em itálico. Fotos: src/assets/menu (nome sem .webp).
-// As imagens atuais são ilustrações; troque por fotos livres mantendo o nome do arquivo.
+// Fotos em src/assets/menu (.webp). Itens sem arquivo aparecem sem foto até ganharem uma.
 //
 // Blocos (t = tipo):
 //  head     { title, aside, items:[{name,desc,price,note}] }
@@ -39,7 +39,7 @@ export const menuPages = [
         { t: 'title', size: 'lg', text: 'Para *aquecer* a leitura.' },
         { t: 'note', text: 'Um conforto para o *corpo* e a *alma*.', big: true },
         { t: 'list', items: [
-          { img: 'cappuccino-classico', name: 'Cappuccino Clássico', desc: 'Espresso com leite vaporizado e espuma', price: 'R$14 / 250ml' },
+          { img: 'cappuccino', name: 'Cappuccino Clássico', desc: 'Espresso com leite vaporizado e espuma', price: 'R$14 / 250ml' },
           { img: 'cappuccino-casa', name: 'Cappuccino da Casa', desc: 'Leite, chocolate 50%, canela e um toque de baunilha', price: 'R$15 / 220ml' },
           { img: 'caramel-latte', name: 'Caramel Latte', desc: 'Leite, espresso e calda de caramelo salgado', price: 'R$16 / 220ml' },
           { img: 'mocha', name: 'Mocha', desc: 'Leite, espresso e calda artesanal de chocolate', price: 'R$16 / 220ml' },
@@ -51,7 +51,7 @@ export const menuPages = [
     { t: 'gallery', cols: 3, ratio: 'wide', items: [{ img: 'cha', alt: 'Chá' }, { img: 'matcha-latte', alt: 'Matcha latte' }, { img: 'chocolate-quente', alt: 'Chocolate quente' }] },
     { t: 'split', cols: '1fr 1fr', children: [
       [{ t: 'list', items: [
-        { img: 'cha-da-casa', name: 'Chá da Casa', desc: 'Frutas vermelhas, laranja, canela e cravo', price: 'R$13 / 200ml' },
+        { img: 'cha', name: 'Chá da Casa', desc: 'Frutas vermelhas, laranja, canela e cravo', price: 'R$13 / 200ml' },
         { img: 'cha-artesanal', name: 'Chá Artesanal', desc: 'Consulte os blends disponíveis', price: 'R$10 / 200ml' },
         { img: 'cha-mate-gelado', name: 'Chá Mate Gelado com Limão', desc: 'Refrescante e delicioso', price: 'R$13 / 300ml' },
       ] }],
@@ -110,7 +110,7 @@ export const menuPages = [
     { t: 'rule' },
     { t: 'split', cols: '1.1fr 1fr 1fr', children: [
       [{ t: 'title', size: 'md', text: 'Toasts.' }, { t: 'list', items: [
-        { img: 'toast-banana', name: 'Toast de banana', price: 'R$14' },
+        { img: 'toast', name: 'Toast de banana', price: 'R$14' },
         { img: 'toast-queijo-requeijao', name: 'Queijo com requeijão', price: 'R$14' },
         { img: 'toast-peru-queijo', name: 'Peito de peru e queijo', price: 'R$14' },
       ] }],
@@ -141,7 +141,7 @@ export const menuPages = [
       [{ t: 'title', size: 'lg', text: 'Croissants' }, { t: 'list', cols: 2, layout: 'inline', items: [
         { img: 'croissant-caprese', name: 'Caprese', desc: 'Ricota, pesto, tomate confit e rúcula', price: 'R$30' },
         { img: 'croissant-morango-chocolate', name: 'Morango com chocolate', price: 'R$24' },
-        { img: 'croissant-peru-queijo', name: 'Peito de peru e queijo', price: 'R$24' },
+        { img: 'croissant', name: 'Peito de peru e queijo', price: 'R$24' },
         { img: 'croissant-banana-doce-de-leite', name: 'Banana, doce de leite e canela', price: 'R$22' },
       ] }],
       [{ t: 'title', size: 'lg', text: 'Panquecas americanas', badges: ['lactose', 'gluten'] }, { t: 'note', text: 'Com frutas e calda de chocolate OU com ovos, bacon e manteiga' }, { t: 'note', text: '*R$28*' }],
@@ -152,7 +152,7 @@ export const menuPages = [
     { t: 'split', cols: '1fr 1fr', children: [
       [{ t: 'list', items: [
         { img: 'waffle-italiano', name: 'Waffle Italiano', desc: 'presunto, queijo, tomate e orégano', price: 'R$24' },
-        { img: 'waffle-ovos-bacon', name: 'Waffle com ovos e bacon', desc: 'acompanha cream cheese', price: 'R$28' },
+        { img: 'waffle-1', name: 'Waffle com ovos e bacon', desc: 'acompanha cream cheese', price: 'R$28' },
         { img: 'waffle-crispy', name: 'Waffle Crispy', desc: 'presunto, queijo, ovo, bacon e crispy de cebola', price: 'R$31' },
         { img: 'waffle-caprese', name: 'Waffle Caprese', desc: 'ricota, pesto, tomate confit e rúcula', price: 'R$36' },
       ] }],
@@ -160,7 +160,7 @@ export const menuPages = [
         { img: 'waffle-manteiga-mel', name: 'Waffle com manteiga e mel', price: 'R$16' },
         { img: 'waffle-banana-mel', name: 'Waffle com banana e mel', price: 'R$22' },
         { img: 'waffle-morango-chocolate', name: 'Waffle de morango com chocolate', price: 'R$28' },
-        { img: 'waffle-sundae', name: 'Waffle Sundae', desc: 'morango, sorvete e calda quente de chocolate', price: 'R$28' },
+        { img: 'waffle-2', name: 'Waffle Sundae', desc: 'morango, sorvete e calda quente de chocolate', price: 'R$28' },
       ] }],
     ] },
     { t: 'rule' },
@@ -178,8 +178,8 @@ export const menuPages = [
         { img: 'cuscuz-manteiga-queijo', name: 'Manteiga e queijo', price: 'R$12' },
         { img: 'cuscuz-doce', name: 'Cuscuz Doce', desc: 'Melaço de cana, banana e queijo', price: 'R$16' },
         { img: 'cuscuz-ovos-queijo', name: 'Ovos mexidos e queijo', price: 'R$17' },
-        { img: 'cuscuz-carne-de-panela', name: 'Carne de panela e queijo', price: 'R$26' },
-        { img: 'cuscuz-completo', name: 'Cuscuz Completo', desc: 'carne desfiada, saladinha de feijão e queijo coalho', price: 'R$31' },
+        { img: 'cuscuz-1', name: 'Carne de panela e queijo', price: 'R$26' },
+        { img: 'cuscuz-2', name: 'Cuscuz Completo', desc: 'carne desfiada, saladinha de feijão e queijo coalho', price: 'R$31' },
       ] }],
       [{ t: 'title', size: 'lg', text: 'Tapiocas.' }, { t: 'image', img: 'tapioca', ratio: 'wide', alt: 'Tapioca' }, { t: 'list', items: [
         { img: 'tapioca-carne-banana', name: 'Carne de panela e banana da terra', price: 'R$26' },
@@ -201,9 +201,9 @@ export const menuPages = [
     { t: 'head', title: 'Sabores\nda *casa*.', aside: 'Todo *frescor* e *leveza* que o seu dia merece.', extraNote: 'Adicional de frango grelhado (150g): R$12' },
     { t: 'gallery', cols: 2, ratio: 'wide', items: [{ img: 'salada', alt: 'Salada' }, { img: 'massa-1', alt: 'Massa gratinada' }] },
     { t: 'cards', cols: 4, ratio: 'none', items: [
-      { img: 'salada-caesar', name: 'Salada Caesar', desc: 'Acompanha tiras de frango', price: 'R$34' },
+      { img: 'salada', name: 'Salada Caesar', desc: 'Acompanha tiras de frango', price: 'R$34' },
       { img: 'salada-da-casa', name: 'Salada da Casa', desc: 'Acompanha molho especial', price: 'R$24' },
-      { img: 'massa-gratinada', name: 'Massa Gratinada', price: 'R$34' },
+      { img: 'massa-1', name: 'Massa Gratinada', price: 'R$34' },
       { img: 'nhoque-sugo', name: 'Nhoque ao sugo', price: 'R$32' },
     ] },
     { t: 'rule' },
