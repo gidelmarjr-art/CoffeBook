@@ -1,0 +1,9 @@
+@keyframes faixa { to { transform: translateX(-50%); } }
+.faixa { display: grid; gap: 12px; padding: 40px 0 8px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.faixa-row { display: flex; }
+.faixa-track { display: flex; gap: 12px; padding-right: 12px; flex: none; animation: faixa 48s linear infinite; }
+.faixa-row.rev .faixa-track { animation-direction: reverse; animation-duration: 54s; }
+.faixa:hover .faixa-track { animation-play-state: paused; }
+.faixa-chip { display: inline-flex; align-items: center; gap: 10px; padding: 5px 18px 5px 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; transition: background .3s, transform .4s var(--ease-out); }
+.faixa-chip:hover { background: var(--accent-soft); transform: translateY(-2px); }
+.faixa-chip img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }

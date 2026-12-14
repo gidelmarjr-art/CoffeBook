@@ -1,38 +1,68 @@
 import './Duvidas.css'
+import { useState } from 'react'
 import Reveal from '../Reveal/Reveal.jsx'
-import { Arrow, Chevron } from '../Icons/Icons.jsx'
+import { ArrowRight, Clock, Pin, Chat, Mail } from '../Icons/Icons.jsx'
 import { faqs } from '../../data/faq.js'
 import { units, hours, links, contact } from '../../data/site.js'
-import tall from '../../assets/photos/pour-over.jpg'
-import square from '../../assets/photos/torra.webp'
+import foto from '../../assets/photos/torra.webp'
 
+// Contato: foto + quatro cartões de informação; abaixo, perguntas frequentes em sanfona.
 export default function Duvidas() {
+  const [open, setOpen] = useState(0)
   const u = units[0]
+  const cards = [
+    { I: Clock, t: 'Horário', lines: hours.map((h) => `${h.label}: ${h.time.replace(' – ', ' às ')}`) },
+    { I: Pin, t: 'Endereço', lines: u.address.split(' · '), href: u.map },
+    { I: Chat, t: 'WhatsApp', lines: [contact.phone, 'Pedidos e reservas'], href: links.whatsapp },
+    { I: Mail, t: 'E-mail', lines: [contact.email], href: `mailto:${contact.email}` },
+  ]
   return (
-    <section className="duvidas" id="localizacao" aria-labelledby="duvidas-title">
-      <div className="duvidas-col">
-        <Reveal as="h2" id="duvidas-title">Antes de vir</Reveal>
-        <Reveal as="ul" className="duvidas-facts" delay={80}>
-          <li>{u.address}</li>
-          {hours.map((h) => <li key={h.label}>{h.label}, {h.time.replace(' – ', ' às ')}</li>)}
-          <li>Entrega pelo delivery e pelo WhatsApp {contact.phone}</li>
-        </Reveal>
-        <div className="duvidas-list" id="duvidas">
-          {faqs.map((f, i) => (
-            <Reveal as="details" key={f.q} delay={120 + i * 50} open={i === 0 || undefined}>
-              <summary>{f.q}<Chevron size={22} /></summary>
-              <p>{f.a}</p>
-            </Reveal>
-          ))}
+    <section className="tinted contact" id="contato" aria-labelledby="contact-title">
+      <div className="wrap">
+        <header className="section-head">
+          <Reveal className="badge">Contato</Reveal>
+          <Reveal as="h2" id="contact-title" delay={60}>Venha nos visitar</Reveal>
+          <Reveal as="p" delay={120}>Uma casa antiga no Centro, com mesas na janela, tomada perto de todas e uma estante sempre mudando.</Reveal>
+        </header>
+
+        <div className="contact-grid">
+          <Reveal className="contact-photo" variant="left">
+            <img src={foto} alt="Grãos de café girando no torrador" width="1024" height="683" loading="lazy" />
+          </Reveal>
+          <div className="contact-side">
+            <Reveal as="h3" delay={80}>Estamos te esperando</Reveal>
+            <Reveal as="p" delay={130}>Chegue sem reserva para um café rápido ou chame no WhatsApp para guardar a mesa grande do clube do livro.</Reveal>
+            <ul className="contact-cards">
+              {cards.map(({ I, t, lines, href }, i) => {
+                const inner = <><span className="contact-ico"><I size={20} /></span><strong>{t}</strong>{lines.map((l) => <span key={l}>{l}</span>)}</>
+                return (
+                  <Reveal as="li" key={t} delay={180 + i * 80} variant="zoom">
+                    {href ? <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{inner}</a> : <div>{inner}</div>}
+                  </Reveal>
+                )
+              })}
+            </ul>
+          </div>
         </div>
-        <Reveal className="duvidas-actions" delay={160}>
-          <a className="btn" href={u.map} target="_blank" rel="noreferrer">Como chegar <Arrow size={18} /></a>
-          <a className="link" href={links.whatsapp} target="_blank" rel="noreferrer">Perguntar no WhatsApp</a>
-        </Reveal>
-      </div>
-      <div className="duvidas-photos">
-        <Reveal className="duvidas-tall"><img src={tall} alt="Água quente sendo servida sobre o café no filtro, vista de cima" width="1920" height="1278" loading="lazy" /></Reveal>
-        <Reveal className="duvidas-square" delay={120}><img src={square} alt="Grãos de café girando no torrador" width="1024" height="683" loading="lazy" /></Reveal>
+
+        <div className="faq" id="duvidas">
+          <header className="section-head left">
+            <Reveal className="badge">Dúvidas</Reveal>
+            <Reveal as="h2" delay={60}>Perguntas frequentes</Reveal>
+            <Reveal as="p" delay={120}>Não achou o que procura? Mande uma mensagem.</Reveal>
+            <Reveal delay={180}><a className="btn" href={links.whatsapp} target="_blank" rel="noreferrer">Perguntar no WhatsApp <ArrowRight size={18} /></a></Reveal>
+          </header>
+          <ul className="faq-list">
+            {faqs.map((f, i) => (
+              <Reveal as="li" key={f.q} delay={80 + i * 50} className={`faq-item ${open === i ? 'on' : ''}`}>
+                <button type="button" aria-expanded={open === i} aria-controls={`faq-${i}`} onClick={() => setOpen(open === i ? -1 : i)}>
+                  {f.q}<span className="faq-plus" aria-hidden="true" />
+                </button>
+                <div className="faq-body" id={`faq-${i}`} role="region"><div><p>{f.a}</p></div></div>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )

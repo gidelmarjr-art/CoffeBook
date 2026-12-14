@@ -1,44 +1,34 @@
-.reviews { padding: 160px var(--pad); }
-.reviews-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.review { display: flex; }
-.review blockquote {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  width: 100%;
-  padding: 36px 32px 32px;
-  border-radius: 16px;
-  background: var(--surface);
-  transition: transform .4s var(--ease-out), background-color .3s;
-}
-.review blockquote:hover { transform: translateY(-4px); background: #cfcac5; }
-.review p { font-size: var(--step-lead); line-height: 1.35; letter-spacing: -.01em; }
-.review footer { display: flex; align-items: center; gap: 14px; }
-.review-avatar {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--field-ink);
-  font-size: var(--step-small);
-  font-weight: 600;
-}
-.review cite { display: block; font-style: normal; font-weight: 600; }
-.review small { color: var(--muted); font-size: var(--step-small); }
+@keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.reviews-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.reviews-head { display: grid; justify-items: start; gap: 14px; }
+.reviews-head h2 { font-size: var(--step-head); }
+.reviews-head p { font-size: var(--step-lead); font-weight: 300; }
+.reviews-nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.round { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .35s var(--ease-out), background .25s, opacity .25s; }
+.round:hover:not(:disabled) { transform: scale(1.08); background: var(--ink); }
+.round:active:not(:disabled) { transform: scale(.94); }
+.round:disabled { background: var(--accent-soft); color: var(--accent); cursor: default; }
+.reviews-count { margin-left: 8px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.reviews-bar { width: 140px; height: 2px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.reviews-bar span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.reviews-bar span.run { animation: bar 6s linear forwards; }
 
-@media (max-width: 900px) {
-  .reviews { padding: 100px 20px; }
-  .reviews-grid { grid-template-columns: 1fr; gap: 16px; }
-  .review blockquote { padding: 28px 24px 24px; gap: 28px; }
+.reviews-viewport { overflow: hidden; margin: -24px; padding: 24px; touch-action: pan-y; cursor: grab; }
+.reviews-viewport:active { cursor: grabbing; }
+.reviews-track { display: flex; gap: 20px; transition: transform .8s var(--ease-out); }
+.review { flex: 0 0 calc((100% - (var(--per) - 1) * 20px) / var(--per)); display: flex; flex-direction: column; gap: 14px; padding: 26px; border: 1px solid var(--border); border-radius: var(--card); background: var(--surface); opacity: .45; transform: scale(.96); transition: opacity .6s, transform .8s var(--ease-out), box-shadow .5s; user-select: none; }
+.review.on { opacity: 1; transform: none; }
+.review:hover { box-shadow: 0 24px 44px -28px rgba(74, 36, 18, .45); }
+.review header { display: flex; align-items: center; gap: 12px; }
+.review-avatar { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #d98a4f); color: var(--accent-ink); font-weight: 600; font-size: 15px; flex: none; }
+.review cite { display: block; color: var(--ink); font-style: normal; font-weight: 600; }
+.review small { color: var(--muted); font-size: 13px; }
+.stars { display: flex; gap: 2px; color: var(--star); }
+.review blockquote { margin: 0; }
+.review blockquote p { color: var(--text); line-height: 1.65; }
+
+@media (max-width: 860px) {
+  .reviews-grid { grid-template-columns: minmax(0, 1fr); }
+  .reviews-viewport { margin: -16px; padding: 16px; }
+  .review { padding: 22px; }
 }
