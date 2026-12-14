@@ -11,10 +11,10 @@ import { img } from '../../utils/images.js'
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
 /*
-  Abertura em duas cenas com uma caneca 3D só, presa à tela (sticky) enquanto as duas passam:
-    1. título gigante atrás da caneca, que entra girando com grãos de café em volta;
-    2. ao rolar, a caneca vai para o lado da seção escura, fica de pé e é servida
-       no preparo escolhido, até o volume real dele.
+  Abertura em duas cenas com uma cena 3D só, presa à tela (sticky) enquanto as duas passam:
+    1. título gigante com grãos de café soltos flutuando em volta;
+    2. ao rolar, os grãos se encaixam um a um no formato de um copo de viagem, ao lado do
+       texto do preparo; no fim da seção o copo se desfaz em grãos que voam para fora da tela.
   progress: 0 no topo da abertura, 1 no fim da seção do preparo.
 */
 export default function Hero() {
@@ -22,8 +22,6 @@ export default function Hero() {
   const mugRef = useRef(null)
   const [brewId, setBrewId] = useState(brews[0].id)
   const brew = brews.find((b) => b.id === brewId)
-  const brewRef = useRef(brew)
-  brewRef.current = brew
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -35,7 +33,6 @@ export default function Hero() {
       const run = Math.max(1, r.height - window.innerHeight)
       const p = clamp(-r.top / run)
       mugRef.current?.setProgress(p)
-      mugRef.current?.setTarget(clamp((p - 0.5) / 0.36) * brewRef.current.fill)
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(update) }
     const onPointer = (e) => mugRef.current?.setPointer((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2)
@@ -52,14 +49,11 @@ export default function Hero() {
     }
   }, [])
 
-  // trocar o preparo recalcula o alvo na hora
-  useEffect(() => { window.dispatchEvent(new Event('scroll')) }, [brewId])
-
   return (
     <div className="cinema" ref={wrapRef}>
       <div className="cinema-layer">
         <div className="cinema-canvas">
-          <Mug3D ref={mugRef} method={brew} label={`Caneca de cerâmica em 3D sendo servida com ${brew.name}, ${brew.volume}`} />
+          <Mug3D ref={mugRef} method={brew} label={`Copo de café em 3D formado por grãos, com a cinta do preparo ${brew.name}`} />
         </div>
       </div>
 
@@ -85,9 +79,11 @@ export default function Hero() {
       </section>
 
       <section className="brewing" id="preparo" aria-labelledby="brewing-title">
+        <p className="brewing-ghost" aria-hidden="true">grão<br />a grão</p>
         <div className="brewing-copy">
+          <Reveal className="badge">Preparos</Reveal>
           <Reveal as="h2" id="brewing-title">Escolha o seu preparo</Reveal>
-          <Reveal as="p" delay={80} className="brewing-note">A caneca é servida no método que você escolher, na medida exata em que ele chega à mesa.</Reveal>
+          <Reveal as="p" delay={80} className="brewing-note">Cada copo começa com grãos especiais de pequenos produtores, moídos na hora para o método que você escolher.</Reveal>
           <Reveal delay={160}>
             <div className="brews" role="radiogroup" aria-label="Método de preparo">
               {brews.map((b) => (

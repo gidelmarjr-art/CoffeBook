@@ -1,30 +1,28 @@
-.story {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0 24px;
-  align-items: center;
-  padding: 160px var(--pad);
-  background: var(--surface);
-}
-.story-photos { grid-column: 1 / 7; position: relative; padding-bottom: 12%; }
-.story-photo { overflow: hidden; border-radius: 16px; }
-.story-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.story-photo.big { width: 78%; aspect-ratio: 4 / 5; }
-.story-photo.small { position: absolute; right: 0; bottom: 0; width: 44%; aspect-ratio: 1; outline: 10px solid var(--surface); }
+.story .section-head { margin-bottom: 48px; }
+.story-photo { position: relative; aspect-ratio: 21 / 9; border-radius: 28px; overflow: hidden; clip-path: inset(14% 10% 14% 10% round 28px); transition: clip-path 1.3s var(--ease-out); }
+.story-photo.open { clip-path: inset(0 0 0 0 round 28px); }
+.story-photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); transition: transform 1.8s var(--ease-out); }
+.story-photo.open img { transform: scale(1.02); }
+.story-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(26, 12, 6, .7)); }
+.story-quote { position: absolute; left: clamp(20px, 4vw, 48px); bottom: clamp(70px, 9vw, 120px); z-index: 1; max-width: 520px; display: grid; gap: 8px; color: #fff8f3; opacity: 0; transform: translateY(16px); transition: opacity .8s .6s, transform .8s .6s var(--ease-out); }
+.story-photo.open .story-quote { opacity: 1; transform: none; }
+.story-quote span { font-size: clamp(1.05rem, .9rem + .6vw, 1.45rem); font-weight: 500; line-height: 1.35; }
+.story-quote small { font-size: 14px; opacity: .8; }
 
-.story-copy { grid-column: 8 / 13; }
-.story h2 { font-size: var(--step-head); max-width: 12ch; margin-bottom: 28px; }
-.story-copy > p + p { margin-top: 16px; }
-.story-copy > p { max-width: 46ch; }
-.story-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 44px 0 0; }
-.story-facts dt { font-size: var(--step-head); line-height: 1; letter-spacing: -.03em; }
-.story-facts dd { margin: 8px 0 0; font-size: var(--step-small); color: var(--muted); }
-.story-sign { margin-top: 44px; display: grid; }
-.story-sign span { font-style: italic; font-size: var(--step-lead); }
-.story-sign small { font-size: var(--step-small); color: var(--muted); }
+.story-numbers { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); width: min(940px, 92%); margin: -56px auto 0; padding: 8px; border: 1px solid var(--border); border-radius: 24px; background: var(--bg); box-shadow: 0 30px 60px -36px rgba(74, 36, 18, .45); }
+.story-numbers li { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 22px 12px; text-align: center; border-radius: 18px; transition: background .3s; }
+.story-numbers li:hover { background: var(--surface); }
+.story-numbers li + li { box-shadow: -1px 0 0 var(--border); }
+.story-ico { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 6px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); transition: transform .5s var(--ease-out); }
+.story-numbers li:hover .story-ico { transform: rotate(-12deg) scale(1.08); }
+.story-numbers strong { color: var(--ink); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.story-numbers li > span:last-child { color: var(--muted); font-size: 14px; line-height: 1.4; max-width: 16ch; }
+.story-link { display: flex; justify-content: center; margin-top: 28px; }
 
-@media (max-width: 900px) {
-  .story { display: block; padding: 100px 20px; }
-  .story-photos { margin-bottom: 56px; }
-  .story-facts { gap: 12px; }
+@media (max-width: 760px) {
+  .story-photo { aspect-ratio: 4 / 5; }
+  .story-quote { bottom: 76px; right: 20px; }
+  .story-numbers { grid-template-columns: repeat(2, 1fr); width: 94%; margin-top: -44px; }
+  .story-numbers li:nth-child(3) { box-shadow: 0 -1px 0 var(--border); }
+  .story-numbers li:nth-child(4) { box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
 }
