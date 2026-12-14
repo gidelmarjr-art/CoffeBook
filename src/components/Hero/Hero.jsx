@@ -20,6 +20,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 export default function Hero() {
   const wrapRef = useRef(null)
   const mugRef = useRef(null)
+  const stageRef = useRef(null)
   const [brewId, setBrewId] = useState(brews[0].id)
   const brew = brews.find((b) => b.id === brewId)
 
@@ -33,6 +34,9 @@ export default function Hero() {
       const run = Math.max(1, r.height - window.innerHeight)
       const p = clamp(-r.top / run)
       mugRef.current?.setProgress(p)
+      // no começo os grãos ficam desfocados (o texto em primeiro plano); ficam nítidos quando o copo começa a se formar
+      const blur = (1 - clamp(p / 0.14)) * 7
+      if (stageRef.current) stageRef.current.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none'
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(update) }
     const onPointer = (e) => mugRef.current?.setPointer((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2)
@@ -52,7 +56,7 @@ export default function Hero() {
   return (
     <div className="cinema" ref={wrapRef}>
       <div className="cinema-layer">
-        <div className="cinema-canvas">
+        <div className="cinema-canvas" ref={stageRef}>
           <Mug3D ref={mugRef} method={brew} label={`Copo de café em 3D formado por grãos, com a cinta do preparo ${brew.name}`} />
         </div>
       </div>

@@ -113,10 +113,10 @@ function cupTargets() {
     }
   }
   // tampa: dois anéis e o centro
-  for (const [rad, n] of [[0.86, 18], [0.5, 11], [0.14, 3]]) {
+  for (const [rad, n, ly] of [[0.88, 18, 0.2], [0.52, 11, 0.32], [0.15, 3, 0.34]]) {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + rand(-0.05, 0.05)
-      out.push({ p: new THREE.Vector3(Math.cos(a) * rad, Y1 + 0.24, Math.sin(a) * rad), n: up.clone(), tilt: -a + rand(-0.3, 0.3), h: 0.92 + rand(0, 0.08) })
+      out.push({ p: new THREE.Vector3(Math.cos(a) * rad, Y1 + ly, Math.sin(a) * rad), n: up.clone(), tilt: -a + rand(-0.3, 0.3), h: 0.92 + rand(0, 0.08) })
     }
   }
   // orientação: face do sulco para fora, comprimento quase na horizontal
@@ -160,8 +160,9 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   const cup = new THREE.Group()
   rig.add(cup)
 
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x1f120c, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.35, envMapIntensity: 1.1, transparent: true })
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0x140b07, roughness: 0.55, clearcoat: 0.3, envMapIntensity: 1, transparent: true })
+  // papel fosco cor de café no corpo; plástico com brilho na tampa
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x2b1912, roughness: 0.5, sheen: 0.4, sheenColor: 0x7a4a32, sheenRoughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.5, envMapIntensity: 1, side: THREE.DoubleSide, transparent: true })
+  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0x1a110c, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.35, side: THREE.DoubleSide, transparent: true })
   const sleeveCanvas = document.createElement('canvas')
   sleeveCanvas.width = 1024
   sleeveCanvas.height = 256
@@ -174,20 +175,29 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   const cupMats = [bodyMat, lidMat, sleeveMat, holeMat]
 
   const v2 = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y))
-  const body = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, Y0], [R0 - 0.03, Y0], [R0, Y0 + 0.03], [R1, Y1 - 0.02], [R1 + 0.01, Y1]]), 72), bodyMat)
+  const body = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, Y0 + 0.06], [R0 - 0.05, Y0 + 0.06], [R0 - 0.04, Y0], [R0, Y0 + 0.02], [R1, Y1 - 0.02], [R1 + 0.01, Y1]]), 96), bodyMat)
+  // fundo com a borda enrolada do papel
+  const foot = new THREE.Mesh(new THREE.TorusGeometry(R0 - 0.01, 0.028, 12, 96), bodyMat)
+  foot.rotation.x = Math.PI / 2
+  foot.position.y = Y0 + 0.03
   const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(radiusAt(SLEEVE[1]) + 0.025, radiusAt(SLEEVE[0]) + 0.025, SLEEVE[1] - SLEEVE[0], 72, 1, true), sleeveMat)
   sleeve.position.y = (SLEEVE[0] + SLEEVE[1]) / 2
-  // tampa: aba que abraça a borda, degrau e topo
+  // tampa: aba que abraça a borda, friso, canaleta e cúpula no meio (de fora para dentro)
   const lid = new THREE.Mesh(new THREE.LatheGeometry(v2([
-    [0, Y1 + 0.2], [0.62, Y1 + 0.2], [0.7, Y1 + 0.26], [0.92, Y1 + 0.26], [1.0, Y1 + 0.2],
-    [1.04, Y1 + 0.12], [1.04, Y1 - 0.08], [1.0, Y1 - 0.1],
-  ]), 72), lidMat)
-  // bico da tampa
-  const spout = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.16, 6, 12), holeMat)
-  spout.rotation.set(Math.PI / 2, 0, Math.PI / 2)
-  spout.position.set(0, Y1 + 0.265, 0.8)
-  spout.scale.set(1, 1, 0.3)
-  cup.add(body, sleeve, lid, spout)
+    [1.0, Y1 - 0.1], [1.05, Y1 - 0.09], [1.065, Y1 - 0.04], [1.065, Y1 + 0.13], [1.045, Y1 + 0.2],
+    [0.99, Y1 + 0.225], [0.94, Y1 + 0.2], [0.9, Y1 + 0.165], [0.84, Y1 + 0.17], [0.78, Y1 + 0.215],
+    [0.66, Y1 + 0.29], [0.48, Y1 + 0.325], [0.24, Y1 + 0.34], [0, Y1 + 0.345],
+  ]), 96), lidMat)
+  // anel de brilho no friso da tampa
+  const bead = new THREE.Mesh(new THREE.TorusGeometry(0.995, 0.022, 10, 96), lidMat)
+  bead.rotation.x = Math.PI / 2
+  bead.position.y = Y1 + 0.21
+  // bico: abertura oval na canaleta, de frente para quem olha
+  const spout = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.14, 6, 12), holeMat)
+  spout.rotation.set(-Math.PI / 2 + 0.35, 0, Math.PI / 2)
+  spout.position.set(0, Y1 + 0.2, 0.79)
+  spout.scale.set(1, 1, 0.35)
+  cup.add(body, foot, sleeve, lid, bead, spout)
 
   // sombra suave embaixo do copo
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softDot(128), color: 0x2a140c, transparent: true, opacity: 0, depthWrite: false }))
@@ -195,15 +205,6 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   shadow.position.y = Y0 - 0.02
   shadow.scale.set(3.2, 3.2, 1)
   rig.add(shadow)
-
-  // vapor saindo do bico quando o copo está pronto
-  const steamTex = softDot(128)
-  const steam = Array.from({ length: 6 }, (_, i) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: steamTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }))
-    s.userData.phase = i / 6
-    rig.add(s)
-    return s
-  })
 
   // ---------- os grãos ----------
   const targets = cupTargets()
@@ -320,12 +321,6 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     cup.scale.setScalar(lerp(0.965, 1, solidNow))
     shadow.material.opacity = 0.3 * Math.max(solidNow, seg(p, 0.25, 0.5) * 0.6) * (1 - release)
 
-    steam.forEach((sp) => {
-      const ph = (tt * 0.25 + sp.userData.phase) % 1
-      sp.position.set(Math.sin(ph * 6 + sp.userData.phase * 9) * 0.12, Y1 + 0.4 + ph * 1.6, 0.75 - ph * 0.3)
-      sp.scale.setScalar(0.35 + ph * 0.9)
-      sp.material.opacity = Math.sin(Math.PI * ph) * 0.3 * solidNow * (reduced ? 0 : 1)
-    })
 
     // ---------- grãos ----------
     toCam.copy(camera.position).sub(center).normalize()
@@ -381,7 +376,9 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         size = lerp(freeSize, BEAN * sc * b.s, a) * pop * (1 - sink) * (1 + r * 1.3)
       }
 
-      scl.setScalar(Math.max(0.0001, size))
+      // grão escondido: tira da cena (um grão minúsculo ainda vira um pontinho na tela)
+      if (size < 0.004) { size = 0.001; pos.set(0, -500, 0) }
+      scl.setScalar(size)
       m4.compose(pos, q, scl)
       beans.setMatrixAt(i, m4)
     }
