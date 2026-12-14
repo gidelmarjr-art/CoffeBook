@@ -309,7 +309,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     // ---------- pose do copo: ao lado do texto do preparo ----------
     const s = wide ? 0.82 : 0.6
     const cx = wide ? visW * 0.2 : 0
-    const cy = wide ? -0.15 : visH * 0.11
+    const cy = wide ? -0.15 : visH * 0.08
     rig.position.set(cx, cy + easeIn(release) * visH * 0.7, 0)
     rig.rotation.set(
       0.16 + state.pyS * 0.1 - release * 0.5,
@@ -358,7 +358,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         else pos.y = lerp(pos.y, visH * 0.04 + Math.abs(pos.y) * 0.8, clear)
         pos.z += release * 5 * b.out
         pos.y += release * visH * 0.35 * (b.fy + 0.6)
-        size = freeSize * 1.15 * pop * lerp(1, b.keep ? 0.8 : 0, clear)
+        size = freeSize * 1.15 * pop * lerp(1, b.keep && wide ? 0.8 : 0, clear)
         q.copy(qFree)
       } else {
         // alvo no mundo: ponto do copo e normal girando junto com o copo

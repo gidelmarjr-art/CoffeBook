@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { links } from '../../data/site.js'
 import { isOpenNow } from '../../utils/hours.js'
-import logoIcon from '../../assets/logo-icon.png'
+import logoIcon from '../../assets/logo-mark.svg'
 
 const navItems = [
   ['Preparos', '/#preparo', 'preparo'],

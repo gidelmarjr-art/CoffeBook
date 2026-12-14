@@ -2,7 +2,7 @@ import "./Footer.css";
 import { Link } from "react-router-dom";
 import { links, hours, contact, units } from "../../data/site.js";
 import { Instagram, Chat, Pin, ArrowRight } from "../Icons/Icons.jsx";
-import logoIcon from "../../assets/logo-icon.png";
+import logoIcon from "../../assets/logo-mark.svg";
 
 const menu = [
   ["Preparos", "/#preparo"],

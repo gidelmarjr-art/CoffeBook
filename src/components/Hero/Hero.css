@@ -126,9 +126,9 @@
   .brewing { min-height: 210svh; padding: 0 16px; }
   .brewing-ghost { align-items: flex-start; justify-content: center; padding: 14svh 0 0; font-size: 24vw; text-align: center; }
   .brewing-copy {
-    top: min(60svh, calc(100svh - 350px));
+    top: max(52svh, calc(100svh - 310px));
     max-width: none;
-    margin: min(60svh, calc(100svh - 350px)) 0 0;
+    margin: max(52svh, calc(100svh - 310px)) 0 0;
     padding: 0 0 4svh;
   }
   .brewing h2 { font-size: 1.9rem; max-width: none; margin-top: 8px; }
@@ -140,6 +140,14 @@
   .brew-detail { margin-top: 14px; font-size: 15px; }
 }
 
+/* convite para rolar, no pé da abertura */
+.scroll-cue { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: var(--text); white-space: nowrap; padding: 8px 14px 8px calc(14px + .32em); border-radius: 999px; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color .25s; }
+.scroll-cue:hover { color: var(--accent); }
+.scroll-cue svg { animation: cue-bob 1.8s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(-2px); opacity: .55; } 50% { transform: translateY(4px); opacity: 1; } }
+@media (max-height: 640px) { .scroll-cue { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .scroll-cue svg { animation: none; }
   .opening-title .line > span { animation: none; }
 }
