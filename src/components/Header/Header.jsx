@@ -49,7 +49,7 @@ export default function Header() {
   const isOn = (path, id) => (id ? active === id : pathname === path)
 
   return (
-    <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+    <header className={`site-header ${scrolled ? 'scrolled' : ''} ${!scrolled && pathname === '/' ? 'at-top' : ''}`}>
       <div className="header-row">
         <Link className="brand" to="/" onClick={close} aria-label="CoffeBook, início">
           <img className="brand-logo" src={logoIcon} alt="" width="36" height="36" />

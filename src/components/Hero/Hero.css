@@ -16,8 +16,10 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 120px var(--pad) 32px;
+  /* título e texto juntos, centralizados na altura da tela */
+  justify-content: center;
+  gap: clamp(32px, 5vh, 56px);
+  padding: 104px var(--pad) 48px;
   background: var(--bg);
 }
 .opening-title {
@@ -79,7 +81,7 @@
   justify-items: start;
   max-width: min(520px, 42vw);
   margin-left: max(0px, calc((100vw - var(--wrap)) / 2 - var(--pad)));
-  padding: 12vh 0 36vh;
+  padding: 12vh 0 6vh;
 }
 .brewing h2 { margin-top: 16px; font-size: clamp(2.4rem, 1.5rem + 2.6vw, 4rem); line-height: 1.02; letter-spacing: -.035em; max-width: 11ch; }
 .brewing-note { margin-top: 18px; color: var(--text); font-size: var(--step-lead); font-weight: 300; line-height: 1.5; }
@@ -112,7 +114,8 @@
 
 /* ---------- celular ---------- */
 @media (max-width: 900px) {
-  .opening { padding: 96px 16px 24px; }
+  /* telas pequenas: título, texto e botões juntos no meio da tela */
+  .opening { justify-content: center; gap: 28px; padding: 84px 16px 40px; }
   .opening-title { font-size: clamp(2.6rem, 11.4vw, 5.5rem); }
   .opening-foot { gap: 16px; }
   .opening-pitch p { font-size: 1rem; }
@@ -123,10 +126,10 @@
   .brewing { min-height: 210svh; padding: 0 16px; }
   .brewing-ghost { align-items: flex-start; justify-content: center; padding: 14svh 0 0; font-size: 24vw; text-align: center; }
   .brewing-copy {
-    top: 52svh;
+    top: min(60svh, calc(100svh - 350px));
     max-width: none;
-    margin: 52svh 0 0;
-    padding: 0 0 40svh;
+    margin: min(60svh, calc(100svh - 350px)) 0 0;
+    padding: 0 0 4svh;
   }
   .brewing h2 { font-size: 1.9rem; max-width: none; margin-top: 8px; }
   .brewing-note { display: none; }

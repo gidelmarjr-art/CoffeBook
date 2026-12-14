@@ -35,8 +35,8 @@ const BEAN = 0.125 // meio comprimento do grão, no tamanho do copo
 function inTextZone(fx, fy, fz, wide) {
   const k = CAM.z / (CAM.z - fz)
   const x = fx * k, y = fy * 0.9 * k
-  if (!wide) return (y > 0.45 && y < 0.88) || (Math.abs(x) < 0.95 && y < -0.3)
-  return (Math.abs(x) < 0.9 && y > 0.05 && y < 0.88) || (Math.abs(x) < 0.42 && y < -0.3)
+  if (!wide) return y > -0.62 && y < 0.5 // bloco de texto no meio da tela
+  return (Math.abs(x) < 0.9 && y > -0.08 && y < 0.72) || (Math.abs(x) < 0.45 && y > -0.78 && y <= -0.08)
 }
 
 function softDot(size) {
@@ -247,7 +247,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
   })
 
-  const state = { p: 0, pS: 0, px: 0, py: 0, pxS: 0, pyS: 0, shuffle: 0, sleeve: new THREE.Color(0xa0441c), sleeveT: new THREE.Color(0xa0441c), methodSet: false }
+  const state = { p: 0, pS: 0, px: 0, py: 0, pxS: 0, pyS: 0, swap: 1, pending: null, sleeve: new THREE.Color(0xa0441c), sleeveT: new THREE.Color(0xa0441c), methodSet: false }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qFree = new THREE.Quaternion(), qT = new THREE.Quaternion()
   const pos = new THREE.Vector3(), scl = new THREE.Vector3(), free = new THREE.Vector3(), tgt = new THREE.Vector3()
   const nW = new THREE.Vector3(), center = new THREE.Vector3(), rel = new THREE.Vector3(), toCam = new THREE.Vector3()
@@ -279,7 +279,16 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     state.pS = reduced ? state.p : damp(state.pS, state.p, 7, dt)
     state.pxS = damp(state.pxS, state.px, 3, dt)
     state.pyS = damp(state.pyS, state.py, 3, dt)
-    state.shuffle = Math.max(0, state.shuffle - dt / 1.5)
+    // troca de preparo (swap 0 → 1 em 2,4 s): o copo se desmonta em grãos, a cinta troca de cor
+    // enquanto ele está desmontado e os grãos montam o copo novo, de baixo para cima
+    if (state.swap < 1) {
+      const before = state.swap
+      state.swap = Math.min(1, state.swap + dt / 2.4)
+      if (before < 0.5 && state.swap >= 0.5 && state.pending) {
+        state.sleeve.copy(state.pending); state.sleeveT.copy(state.pending); state.pending = null
+        drawSleeve(sleeveCanvas, '#' + state.sleeve.getHexString()); sleeveTex.needsUpdate = true
+      }
+    }
     const p = state.pS
 
     // cor da cinta: redesenha a textura enquanto a cor muda
@@ -293,13 +302,14 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     // ---------- fases ----------
     const release = reduced ? 0 : seg(p, 0.8, 1)
     const solid = reduced ? 1 : seg(p, 0.47, 0.57) * (1 - seg(p, 0.79, 0.83))
-    const shuf = easeOut(state.shuffle) // 1 logo depois de trocar o preparo, cai até 0
-    const solidNow = solid * (1 - Math.min(1, shuf * 2.2))
+    const sw = state.swap
+    const swapSolid = sw < 0.5 ? 1 - seg(sw, 0, 0.1) : seg(sw, 0.9, 1)
+    const solidNow = solid * swapSolid
 
     // ---------- pose do copo: ao lado do texto do preparo ----------
     const s = wide ? 0.82 : 0.6
     const cx = wide ? visW * 0.2 : 0
-    const cy = wide ? -0.15 : visH * 0.17
+    const cy = wide ? -0.15 : visH * 0.11
     rig.position.set(cx, cy + easeIn(release) * visH * 0.7, 0)
     rig.rotation.set(
       0.16 + state.pyS * 0.1 - release * 0.5,
@@ -358,19 +368,23 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         const a0 = 0.06 + b.d * 0.3
         const a = reduced ? 1 : easeInOut(seg(p, a0, a0 + 0.14))
         // trocar o preparo: o grão salta para fora e volta
-        const kick = clamp(shuf * 1.8 - b.d * 0.8)
+        // troca: sai primeiro o topo, volta primeiro a base
+        const off = sw >= 1 ? 0 : easeInOut(seg(sw, 0.06 + (1 - b.d) * 0.26, 0.26 + (1 - b.d) * 0.26)) * (1 - easeInOut(seg(sw, 0.5 + b.d * 0.3, 0.66 + b.d * 0.3)))
         // saída: o grão se solta pela normal e vem na direção da câmera
         const r = reduced ? 0 : easeIn(seg(release, b.out * 0.35, 0.65 + b.out * 0.35))
 
         // caminho: gira em volta do eixo do copo enquanto chega, com um arco
-        rel.copy(tgt).sub(center).applyAxisAngle(yAxis, (1 - a) * b.swirl)
+        rel.copy(tgt).sub(center).applyAxisAngle(yAxis, (1 - a) * b.swirl + off * b.swirl * 0.6)
         pos.copy(center).add(rel).lerp(free, 1 - a)
         pos.y += Math.sin(Math.PI * a) * 0.6 * (1 - b.d)
-        pos.addScaledVector(nW, kick * (0.6 + b.out * 0.9))
+        // no celular os grãos se espalham menos, para não cobrir o texto embaixo do copo
+        const spread = off * (wide ? 1 : 0.55)
+        pos.addScaledVector(nW, spread * (1.4 + b.out * 2.2))
+        pos.y += spread * (Math.abs(b.fy) * 0.6 + 0.4)
         pos.addScaledVector(nW, r * (2.5 + b.out * 4)).addScaledVector(toCam, r * b.out * 3.5)
 
         qT.copy(b.t.q).premultiply(rigQ)
-        q.copy(qFree).slerp(qT, a * (1 - r * 0.8) * (1 - kick * 0.6))
+        q.copy(qFree).slerp(qT, a * (1 - r * 0.8) * (1 - off * 0.85))
         // ao ficar sólido o grão afunda na parede do copo (volta a aparecer na saída)
         const sink = solidNow
         size = lerp(freeSize, BEAN * sc * b.s, a) * pop * (1 - sink) * (1 + r * 1.3)
@@ -396,9 +410,16 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     setPointer(x, y) { state.px = x; state.py = y },
     setMethod({ sleeve: hex } = {}) {
       if (!hex) return
-      if (state.methodSet && !reduced && hex.toLowerCase() !== '#' + state.sleeveT.getHexString()) state.shuffle = 1
-      state.sleeveT.set(hex)
-      if (!state.methodSet) { state.sleeve.set(hex); drawSleeve(sleeveCanvas, hex); sleeveTex.needsUpdate = true }
+      const animate = state.methodSet && !reduced && state.p > 0.4 && state.p < 0.8
+      if (animate) {
+        state.pending = new THREE.Color(hex)
+        // já montando o copo anterior? volta para a fase de desmontar, no ponto equivalente
+        if (state.swap >= 0.5) state.swap = state.swap >= 1 ? 0 : Math.max(0.1, 1 - state.swap)
+      } else {
+        state.pending = null
+        state.sleeveT.set(hex)
+        if (!state.methodSet || reduced) { state.sleeve.set(hex); drawSleeve(sleeveCanvas, hex); sleeveTex.needsUpdate = true }
+      }
       state.methodSet = true
     },
     setActive(on) {

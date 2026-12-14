@@ -9,6 +9,9 @@
   transition: border-color .3s, box-shadow .3s, background .3s;
 }
 .site-header.scrolled { border-color: var(--border); box-shadow: 0 6px 24px -18px rgba(42, 20, 12, .35); }
+/* no topo da página inicial: sem fundo, a abertura aparece por trás; ao rolar volta o fundo */
+.site-header.at-top { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.site-header { transition: border-color .3s, box-shadow .3s, background .35s, backdrop-filter .35s; }
 .header-row { width: min(var(--wrap), 100% - 2 * var(--pad)); margin-inline: auto; height: 68px; display: flex; align-items: center; gap: 20px; }
 .site-header .brand { margin-right: 0; position: relative; z-index: 3; }
 
@@ -48,4 +51,9 @@
   .nav a { opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .5s var(--ease-out), background .25s; transition-delay: calc(.15s + var(--i) * .05s); }
   .nav.open a { opacity: 1; transform: none; }
   .nav .nav-mobile-cta { display: inline-flex; margin-top: auto; min-height: 54px; font-size: 1rem; }
+}
+.nav-cta { white-space: nowrap; }
+@media (max-width: 380px) {
+  .header-end { gap: 8px; }
+  .nav-cta.btn-sm { padding: 0 13px; font-size: 13px; }
 }

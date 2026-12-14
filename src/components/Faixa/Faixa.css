@@ -1,5 +1,5 @@
 @keyframes faixa { to { transform: translateX(-50%); } }
-.faixa { display: grid; gap: 12px; padding: 40px 0 8px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.faixa { display: grid; gap: 12px; padding: 16px 0 8px; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .faixa-row { display: flex; }
 .faixa-track { display: flex; gap: 12px; padding-right: 12px; flex: none; animation: faixa 48s linear infinite; }
 .faixa-row.rev .faixa-track { animation-direction: reverse; animation-duration: 54s; }
