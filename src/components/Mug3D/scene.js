@@ -35,8 +35,8 @@ const BEAN = 0.125 // meio comprimento do grão, no tamanho do copo
 function inTextZone(fx, fy, fz, wide) {
   const k = CAM.z / (CAM.z - fz)
   const x = fx * k, y = fy * 0.9 * k
-  if (!wide) return (y > 0.45 && y < 0.88) || y < -0.3
-  return (Math.abs(x) < 0.9 && y > 0.05 && y < 0.88) || (x < -0.25 && y < -0.45) || (x > 0.6 && y < -0.65)
+  if (!wide) return (y > 0.45 && y < 0.88) || (Math.abs(x) < 0.95 && y < -0.3)
+  return (Math.abs(x) < 0.9 && y > 0.05 && y < 0.88) || (Math.abs(x) < 0.42 && y < -0.3)
 }
 
 function softDot(size) {

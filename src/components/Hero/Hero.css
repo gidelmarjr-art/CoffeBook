@@ -33,11 +33,13 @@
 .opening-title .line { display: block; overflow: hidden; padding-bottom: .2em; margin-bottom: -.14em; }
 .opening-title .line > span { display: block; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
 
-.opening-foot { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
-.opening-pitch { max-width: 34ch; position: relative; z-index: 3; }
-.opening-pitch p { font-size: var(--step-body); }
-.opening-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 24px; }
-.opening-meta { display: grid; justify-items: end; gap: 2px; font-size: var(--step-small); color: var(--muted); text-align: right; }
+.opening-foot { position: relative; z-index: 3; display: grid; justify-items: center; gap: 22px; text-align: center; }
+.opening-pitch { display: grid; justify-items: center; max-width: 52ch; position: relative; z-index: 3; }
+.opening-pitch p { color: var(--ink); font-size: var(--step-lead); font-weight: 400; line-height: 1.5; }
+.opening-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; margin-top: 26px; }
+/* horários e endereço numa pílula só, embaixo dos botões */
+.opening-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: var(--step-small); color: var(--text); }
+.opening-meta span + span::before { content: '·'; margin: 0 10px; color: var(--muted); }
 
 /* ---------- cena 2: o preparo (o copo se forma de grãos ao lado) ---------- */
 .brewing {
@@ -111,11 +113,11 @@
 /* ---------- celular ---------- */
 @media (max-width: 900px) {
   .opening { padding: 96px 16px 24px; }
-  .opening-title { font-size: clamp(2.6rem, 11.4vw, 5.5rem); text-align: left; }
-  .opening-foot { flex-direction: column; align-items: stretch; gap: 20px; }
-  .opening-pitch { max-width: none; }
-  .opening-actions .btn { flex: 1; }
-  .opening-meta { justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; gap: 4px 14px; }
+  .opening-title { font-size: clamp(2.6rem, 11.4vw, 5.5rem); }
+  .opening-foot { gap: 16px; }
+  .opening-pitch p { font-size: 1rem; }
+  .opening-actions { gap: 18px; margin-top: 20px; }
+  .opening-meta { padding: 6px 14px; font-size: 13px; }
   .opening-meta span:last-child { display: none; }
 
   .brewing { min-height: 210svh; padding: 0 16px; }
