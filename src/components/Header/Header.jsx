@@ -25,7 +25,7 @@ export default function Header() {
     return () => clearInterval(id)
   }, [])
 
-  useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
+  useEffect(() => { document.documentElement.style.overflow = open ? 'hidden' : '' }, [open])
 
   // sombra ao rolar + destaque da seção visível
   useEffect(() => {
