@@ -51,14 +51,13 @@
   background: var(--bg);
   color: var(--text);
 }
+.brewing-ghost-track { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .brewing-ghost {
   position: sticky;
   top: 0;
   z-index: 1;
   height: 100vh;
   height: 100svh;
-  margin-bottom: -100vh;
-  margin-bottom: -100svh;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -141,7 +140,7 @@
 }
 
 /* convite para rolar, no pé da abertura */
-.scroll-cue { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: var(--text); white-space: nowrap; padding: 8px 14px 8px calc(14px + .32em); border-radius: 999px; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: color .25s; }
+.scroll-cue { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: var(--text); white-space: nowrap; padding: 8px 14px 8px calc(14px + .32em); background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 92%, transparent) 45%, transparent); transition: color .25s; }
 .scroll-cue:hover { color: var(--accent); }
 .scroll-cue svg { animation: cue-bob 1.8s cubic-bezier(.45, 0, .55, 1) infinite; }
 @keyframes cue-bob { 0%, 100% { transform: translateY(-2px); opacity: .55; } 50% { transform: translateY(4px); opacity: 1; } }

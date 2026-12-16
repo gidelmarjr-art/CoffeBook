@@ -36,6 +36,9 @@ function inTextZone(fx, fy, fz, wide) {
   const k = CAM.z / (CAM.z - fz)
   const x = fx * k, y = fy * 0.9 * k
   if (!wide) return y > -0.62 && y < 0.5 // bloco de texto no meio da tela
+  // cabeçalho transparente: logo, menu e botão ficam livres
+  const ax = Math.abs(x)
+  if (y > 0.74 && y < 0.98 && (ax < 0.28 || (ax > 0.48 && ax < 0.88))) return true
   return (Math.abs(x) < 0.9 && y > -0.08 && y < 0.72) || (Math.abs(x) < 0.45 && y > -0.78 && y <= -0.08)
 }
 

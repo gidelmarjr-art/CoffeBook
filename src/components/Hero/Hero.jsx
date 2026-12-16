@@ -87,7 +87,7 @@ export default function Hero() {
       </section>
 
       <section className="brewing" id="preparo" aria-labelledby="brewing-title">
-        <p className="brewing-ghost" aria-hidden="true">grão<br />a grão</p>
+        <div className="brewing-ghost-track" aria-hidden="true"><p className="brewing-ghost">grão<br />a grão</p></div>
         <div className="brewing-copy">
           <Reveal className="badge">Preparos</Reveal>
           <Reveal as="h2" id="brewing-title">Escolha o seu preparo</Reveal>
