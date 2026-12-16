@@ -69,6 +69,10 @@ export default function Novidades() {
           </div>
           <p className="news-hint">Toque em uma foto para ver o produto</p>
         </Reveal>
+
+        <Reveal className="news-more" delay={100}>
+          <Link to="/cardapio" className="btn">Ver o cardápio completo <ArrowRight size={18} /></Link>
+        </Reveal>
       </div>
 
       <dialog

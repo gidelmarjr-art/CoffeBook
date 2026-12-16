@@ -13,6 +13,7 @@
 .news-body h3 span { color: var(--accent); font-weight: 600; }
 .news-body p { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 8px; }
 .news-body .btn { margin-top: auto; }
+.news-more { display: flex; justify-content: center; margin-top: 44px; }
 .news-fan { display: none; }
 
 @media (max-width: 900px) {
@@ -25,6 +26,7 @@
   .news-fan.in .news-photo { transform: translate(calc(var(--i) * var(--s) * .4), calc(var(--i) * var(--i) * var(--s) * .05)) rotate(var(--r)); }
   .news-fan.in .news-photo:active { transform: translate(calc(var(--i) * var(--s) * .4), calc(var(--i) * var(--i) * var(--s) * .05)) rotate(var(--r)) scale(.96); transition: transform .15s; }
   .news-photo:focus-visible { border-radius: 22%; z-index: 1; }
+  .news-more { margin-top: 26px; }
   .news-hint { margin-top: 18px; color: var(--muted); font-size: 14px; }
 }
 

@@ -1,6 +1,7 @@
 import './Favoritos.css'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import MenuPreview from '../MenuPreview/MenuPreview.jsx'
 import Reveal from '../Reveal/Reveal.jsx'
 import { Arrow, ArrowLeft, ArrowRight } from '../Icons/Icons.jsx'
 import { highlights, highlightTabs } from '../../data/home.js'
@@ -154,9 +155,7 @@ export default function Favoritos() {
       <Carousel key={tab} items={items} />
 
       <div className="wrap">
-        <Reveal className="favs-more" delay={100}>
-          <Link to="/cardapio" className="btn">Ver o cardápio completo <ArrowRight size={18} /></Link>
-        </Reveal>
+        <MenuPreview />
       </div>
     </section>
   )

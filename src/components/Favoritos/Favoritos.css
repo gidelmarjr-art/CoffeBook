@@ -33,8 +33,6 @@
 .favs-nav button:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .favs-nav button:active { transform: scale(.94); }
 
-.favs-more { display: flex; justify-content: center; margin-top: 36px; }
-
 @media (max-width: 760px) {
   .favs-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .favs-carousel { --w: min(72vw, 330px); }
