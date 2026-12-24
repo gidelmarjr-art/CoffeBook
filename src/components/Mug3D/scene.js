@@ -1,6 +1,9 @@
 // Cena 3D da abertura (three.js). Sem React aqui: o componente Mug3D só chama a API devolvida.
-//   setProgress(p)  0 → 1, rolagem da abertura inteira:
-//                     0.00–0.08  grãos soltos flutuando em volta do título
+//   setProgress(p, q)
+//     q: 0 → 1, a primeira cena (pour.js): xícara, café caindo, respingo e redemoinho.
+//        Os grãos nascem no centro do redemoinho a partir de q = 0.54.
+//     p: 0 → 1, a cena do preparo, que começa quando q termina:
+//                     0.00–0.08  grãos soltos flutuando sobre o redemoinho, que desce e sai da tela
 //                     0.06–0.50  os grãos voam em espiral e se encaixam, de baixo para cima, no formato do copo
 //                     0.47–0.57  o copo fica sólido (os grãos afundam na superfície)
 //                     0.57–0.80  copo pronto, girando devagar ao lado do texto do preparo
@@ -10,6 +13,7 @@
 //   setActive(bool) liga/desliga o laço de quadros (fora da tela não desenha)
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { createPour } from './pour.js'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const seg = (v, a, b) => clamp((v - a) / (b - a))
@@ -31,15 +35,11 @@ const radiusAt = (y) => lerp(R0, R1, (y - Y0) / H)
 const SLEEVE = [-0.42, 0.5]
 const BEAN = 0.125 // meio comprimento do grão, no tamanho do copo
 
-// zonas de texto da abertura, em coordenadas de tela aproximadas (-1 → 1)
-function inTextZone(fx, fy, fz, wide) {
+// faixa do cabeçalho e centro do redemoinho, em coordenadas de tela aproximadas (-1 → 1): sem grãos ali
+function isBusy(fx, fy, fz) {
   const k = CAM.z / (CAM.z - fz)
   const x = fx * k, y = fy * 0.9 * k
-  if (!wide) return y > -0.62 && y < 0.5 // bloco de texto no meio da tela
-  // cabeçalho transparente: logo, menu e botão ficam livres
-  const ax = Math.abs(x)
-  if (y > 0.74 && y < 0.98 && (ax < 0.28 || (ax > 0.48 && ax < 0.88))) return true
-  return (Math.abs(x) < 0.9 && y > -0.08 && y < 0.72) || (Math.abs(x) < 0.45 && y > -0.78 && y <= -0.08)
+  return y > 0.72 || (Math.abs(x) < 0.3 && Math.abs(y) < 0.3)
 }
 
 function softDot(size) {
@@ -137,10 +137,14 @@ function cupTargets() {
 
 export function createMugScene(canvas, { reduced = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6))
+  let ratio = Math.min(window.devicePixelRatio || 1, 1.6)
+  renderer.setPixelRatio(ratio)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.autoClear = false
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -212,7 +216,8 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   // ---------- os grãos ----------
   const targets = cupTargets()
   const startWide = canvas.clientWidth >= canvas.clientHeight
-  const FREE = 46 // grãos que nunca pousam: ficam no ar e dão profundidade
+  const pour = createPour(renderer, envTex, { wide: startWide })
+  const FREE = 26 // grãos que nunca pousam: ficam no ar e dão profundidade
   const COUNT = targets.length + FREE
   const beanMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.25, envMapIntensity: 1.1 })
   const beans = new THREE.InstancedMesh(beanGeometry(), beanMat, COUNT)
@@ -226,16 +231,16 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   const beanData = Array.from({ length: COUNT }, (_, i) => {
     const t = targets[i]
     // só uma parte dos grãos do copo começa na tela; o resto vem de fora conforme a rolagem
-    const outside = t && Math.random() < 0.85
+    const outside = t && Math.random() < 0.93
     let fx, fy, fz
     if (outside) {
       const ang = rand(0, Math.PI * 2)
       fx = Math.cos(ang) * rand(1.25, 1.7); fy = Math.sin(ang) * rand(1.3, 1.9); fz = rand(-2.5, 1.5)
     } else {
-      // na tela: evita o título e os textos de baixo, para não atrapalhar a leitura
+      // na tela, em volta do redemoinho
       for (let k = 0; k < 40; k++) {
         fx = rand(-1, 1); fy = rand(-1, 1); fz = rand(-2.5, 3)
-        if (!inTextZone(fx, fy, fz, startWide)) break
+        if (!isBusy(fx, fy, fz)) break
       }
     }
     return {
@@ -250,12 +255,12 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
   })
 
-  const state = { p: 0, pS: 0, px: 0, py: 0, pxS: 0, pyS: 0, swap: 1, pending: null, sleeve: new THREE.Color(0xa0441c), sleeveT: new THREE.Color(0xa0441c), methodSet: false }
+  const state = { p: 0, pS: 0, q: 0, qS: 0, px: 0, py: 0, pxS: 0, pyS: 0, swap: 1, pending: null, sleeve: new THREE.Color(0xa0441c), sleeveT: new THREE.Color(0xa0441c), methodSet: false }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qFree = new THREE.Quaternion(), qT = new THREE.Quaternion()
   const pos = new THREE.Vector3(), scl = new THREE.Vector3(), free = new THREE.Vector3(), tgt = new THREE.Vector3()
   const nW = new THREE.Vector3(), center = new THREE.Vector3(), rel = new THREE.Vector3(), toCam = new THREE.Vector3()
   const rigQ = new THREE.Quaternion(), yAxis = new THREE.Vector3(0, 1, 0)
-  let active = false, raf = 0, last = 0, t = 0, clock = reduced ? 10 : 0
+  let active = false, raf = 0, last = 0, t = 0
   let visW = 1, visH = 1, sleeveWait = 0
 
   function resize() {
@@ -271,15 +276,30 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   ro.observe(canvas)
   resize()
 
+  // placa fraca: se a média passa de 22 ms por quadro, desenha com menos pontos (nunca abaixo de 0.8)
+  let slowSum = 0, slowN = 0
+  function adapt(ms) {
+    if (ms > 120) return // pausa da aba ou da página, não da placa
+    slowSum += ms
+    if (++slowN < 45) return
+    if (slowSum / slowN > 22 && ratio > 0.8) {
+      ratio = Math.max(0.8, ratio * 0.84)
+      renderer.setPixelRatio(ratio)
+    }
+    slowSum = slowN = 0
+  }
+
+  let first = true
   function frame(now) {
+    if (last) adapt(now - last)
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016)
     last = now
     t += dt
-    clock += dt
     const wide = camera.aspect > 1
     const tt = reduced ? 0 : t
 
     state.pS = reduced ? state.p : damp(state.pS, state.p, 7, dt)
+    state.qS = reduced ? state.q : damp(state.qS, state.q, 7, dt)
     state.pxS = damp(state.pxS, state.px, 3, dt)
     state.pyS = damp(state.pyS, state.py, 3, dt)
     // troca de preparo (swap 0 → 1 em 2,4 s): o copo se desmonta em grãos, a cinta troca de cor
@@ -303,8 +323,9 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
 
     // ---------- fases ----------
+    const born = reduced ? 1 : seg(state.qS, 0.54, 0.86) // grãos saindo do redemoinho
     const release = reduced ? 0 : seg(p, 0.8, 1)
-    const solid = reduced ? 1 : seg(p, 0.47, 0.57) * (1 - seg(p, 0.79, 0.83))
+    const solid = reduced ? seg(p, 0.11, 0.13) : seg(p, 0.47, 0.57) * (1 - seg(p, 0.79, 0.83))
     const sw = state.swap
     const swapSolid = sw < 0.5 ? 1 - seg(sw, 0, 0.1) : seg(sw, 0.9, 1)
     const solidNow = solid * swapSolid
@@ -348,7 +369,16 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         b.fz,
       )
       qFree.setFromAxisAngle(b.axis, b.phase + tt * b.spin)
-      const pop = reduced ? 1 : easeOutBack(seg(clock, 0.2 + b.delay, 1.3 + b.delay)) // entrada ao carregar
+      // sai do centro do redemoinho girando em volta dele até o seu lugar no ar
+      const g = seg(born, b.delay * 0.5, 0.7 + b.delay * 0.5)
+      // os que começam fora da tela só aparecem quando o copo vai se formar
+      const pop = reduced ? solid : b.outside ? seg(p, 0, 0.05) : g <= 0 ? 0 : easeOutBack(g)
+      if (g < 1 && !reduced && !b.outside) {
+        const e = easeOut(g)
+        const a = (1 - e) * 2.6
+        const x = free.x * Math.cos(a) - free.z * Math.sin(a), z = free.x * Math.sin(a) + free.z * Math.cos(a)
+        free.set(x * e, lerp(-visH * 0.12, free.y, e), z * e)
+      }
       const freeSize = BEAN * b.s * freeScale * 1.3
       let size
 
@@ -361,7 +391,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         else pos.y = lerp(pos.y, visH * 0.04 + Math.abs(pos.y) * 0.8, clear)
         pos.z += release * 5 * b.out
         pos.y += release * visH * 0.35 * (b.fy + 0.6)
-        size = freeSize * 1.15 * pop * lerp(1, b.keep && wide ? 0.8 : 0, clear)
+        size = freeSize * 1.15 * pop * lerp(1, b.keep && wide ? 0.8 : 0, seg(p, 0.1, 0.4))
         q.copy(qFree)
       } else {
         // alvo no mundo: ponto do copo e normal girando junto com o copo
@@ -401,14 +431,46 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
     beans.instanceMatrix.needsUpdate = true
 
-    renderer.render(scene, camera)
+    // cada cena é desenhada inteira uma vez assim que fica pronta: nada estreia na placa no meio da rolagem
+    if (first) {
+      pour.scene.traverse((o) => { o.visible = true })
+      renderer.render(pour.scene, pour.camera)
+    }
+    if (cupReady === 1) { cupReady = 2; cup.visible = true; renderer.render(scene, camera); renderer.clear() }
+    renderer.clear()
+    // a xícara e o redemoinho por trás, os grãos e o copo por cima
+    const out = seg(p, 0, 0.2)
+    if (reduced ? p < 0.12 : out < 1) {
+      pour.update({ q: state.qS, out: reduced ? 0 : out, t: tt, aspect: camera.aspect, px: state.pxS, py: state.pyS })
+      renderer.render(pour.scene, pour.camera)
+      renderer.clearDepth()
+    }
+    if (born > 0 && cupReady) renderer.render(scene, camera)
+    if (first) { first = false; canvas.dataset.ready = '' }
     if (active) raf = requestAnimationFrame(frame)
   }
 
-  function start() { if (!raf) { last = 0; raf = requestAnimationFrame(frame) } }
+  // compila os materiais em segundo plano, para a rolagem não travar: primeiro a xícara, que já aparece,
+  // e depois os grãos e o copo (cupReady: 0 compilando, 1 pronto, 2 já desenhado uma vez)
+  let ready = false, gone = false, cupReady = 0
+  const cupOpaque = (on) => { for (const mat of cupMats) mat.transparent = !on }
+  const compiling = renderer.compileAsync(pour.scene, pour.camera).catch(() => {})
+    .then(() => {
+      if (gone) return
+      ready = true
+      if (active) start()
+      cupOpaque(true)
+      const solid = renderer.compileAsync(scene, camera)
+      cupOpaque(false)
+      return Promise.all([solid, renderer.compileAsync(scene, camera)])
+    })
+    .catch(() => {})
+    .then(() => { if (!gone) cupReady = 1 })
+
+  function start() { if (ready && !raf) { last = 0; raf = requestAnimationFrame(frame) } }
 
   return {
-    setProgress(v) { state.p = clamp(v) },
+    setProgress(v, q = 1) { state.p = clamp(v); state.q = clamp(q) },
     setTarget() {},
     setPointer(x, y) { state.px = x; state.py = y },
     setMethod({ sleeve: hex } = {}) {
@@ -432,12 +494,17 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     },
     dispose() {
       active = false
+      gone = true
       cancelAnimationFrame(raf)
       ro.disconnect()
-      scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.() })
-      envTex.dispose()
-      pmrem.dispose()
-      renderer.dispose()
+      // saiu da página com materiais ainda compilando: espera terminar para depois apagar
+      compiling.then(() => {
+        pour.dispose()
+        scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.() })
+        envTex.dispose()
+        pmrem.dispose()
+        renderer.dispose()
+      })
     },
   }
 }

@@ -1,11 +1,13 @@
 import './Agenda.css'
 import { useState } from 'react'
 import Reveal from '../Reveal/Reveal.jsx'
-import { ArrowRight, Book, Cup, Mic, Swap, Instagram } from '../Icons/Icons.jsx'
+import { ArrowRight, Instagram } from '../Icons/Icons.jsx'
 import { events, links } from '../../data/site.js'
+import { objeto } from '../../utils/objetos.js'
 import photo from '../../assets/photos/pour-over.jpg'
 
-const icons = [Book, Cup, Mic, Swap]
+// um objeto para cada encontro, na ordem de events
+const objects = ['livro', 'pacote', 'microfone', 'pilha']
 
 // Agenda: foto com selo flutuante + lista em sanfona (um evento aberto por vez).
 export default function Agenda() {
@@ -31,12 +33,11 @@ export default function Agenda() {
 
           <ul className="agenda-list">
             {events.map((e, i) => {
-              const I = icons[i]
               const on = i === open
               return (
                 <Reveal as="li" key={e.name} delay={160 + i * 70} className={`agenda-item ${on ? 'on' : ''}`}>
                   <button type="button" aria-expanded={on} aria-controls={`ev-${i}`} onClick={() => setOpen(i)}>
-                    <span className="agenda-ico"><I size={20} /></span>
+                    <img className="agenda-obj" src={objeto(objects[i])} alt="" width="384" height="384" loading="lazy" decoding="async" />
                     <span className="agenda-name">{e.name}<small>{e.when}</small></span>
                     <span className="agenda-plus" aria-hidden="true" />
                   </button>

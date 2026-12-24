@@ -1,4 +1,4 @@
-/* Abertura: canvas 3D preso à tela por cima de duas seções (título gigante → preparo). */
+/* Abertura: canvas 3D preso à tela por cima de duas seções (xícara e redemoinho → preparo). */
 @keyframes rise { from { transform: translateY(110%); } }
 @keyframes detailIn { from { opacity: 0; transform: translateY(10px); } }
 
@@ -6,42 +6,119 @@
 .cinema-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .cinema-canvas { position: sticky; top: 0; height: 100vh; height: 100svh; }
 .mug3d { position: absolute; inset: 0; }
-.mug3d canvas { display: block; width: 100%; height: 100%; }
-.mug3d-fallback { position: absolute; right: 8%; top: 22%; width: 34%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.mug3d { overflow: hidden; }
+.mug3d canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
+.mug3d canvas[data-ready] { opacity: 1; }
+/* imagem do primeiro quadro: segura o lugar até o 3D aparecer por cima */
+.mug3d-poster { position: absolute; bottom: 0; width: auto; max-width: none; transform: translateX(-50%); opacity: var(--cup, 1); }
+.mug3d canvas[data-ready] + .mug3d-poster { visibility: hidden; transition: visibility 0s .4s; }
 
-/* ---------- cena 1: título gigante ---------- */
-.opening {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  /* título e texto juntos, centralizados na altura da tela */
-  justify-content: center;
-  gap: clamp(32px, 5vh, 56px);
-  padding: 104px var(--pad) 48px;
-  background: var(--bg);
+/* ---------- cena 1: a xícara, o mergulho na crema e o redemoinho ----------
+   A seção é alta; o conteúdo fica preso à tela e o JS escreve --text, --word e --marks conforme a rolagem. */
+.opening { position: relative; height: 480vh; height: 480svh; background: var(--bg); }
+.opening-stage { position: sticky; top: 0; z-index: 3; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; pointer-events: none; }
+.opening-copy {
+  position: absolute;
+  inset: 0 auto 0 54.5vw;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(20px, 3.2vh, 32px);
+  width: min(44vw, 640px);
+  padding: 96px 0 72px;
+  opacity: var(--text, 1);
+  transform: translateY(calc((1 - var(--text, 1)) * -48px));
 }
-.opening-title {
-  font-size: clamp(3rem, 10.6vw, 11.5rem);
-  line-height: .9;
-  letter-spacing: -.045em;
-  white-space: nowrap;
-  text-align: center;
-  position: relative;
-  z-index: 3;
-}
+.opening-copy > *, .opening .scroll-cue { pointer-events: auto; }
+.past-text .opening-copy, .past-text .scroll-cue { visibility: hidden; }
+.opening-title { font-size: clamp(2.8rem, min(5.2vw, 11vh), 5rem); line-height: .92; letter-spacing: -.045em; white-space: nowrap; }
 /* folga embaixo da linha para o ç e o p não serem cortados pela máscara da animação */
-.opening-title .line { display: block; overflow: hidden; padding-bottom: .2em; margin-bottom: -.14em; }
+.opening-title .line { display: block; overflow: hidden; padding: 0 .06em .2em 0; margin: 0 -.06em -.14em 0; }
 .opening-title .line > span { display: block; animation: rise 1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
-
-.opening-foot { position: relative; z-index: 3; display: grid; justify-items: center; gap: 22px; text-align: center; }
-.opening-pitch { display: grid; justify-items: center; max-width: 52ch; position: relative; z-index: 3; }
+.opening-pitch { max-width: 44ch; }
 .opening-pitch p { color: var(--ink); font-size: var(--step-lead); font-weight: 400; line-height: 1.5; }
-.opening-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; margin-top: 26px; }
+.opening-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 26px; }
 /* horários e endereço numa pílula só, embaixo dos botões */
-.opening-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: var(--step-small); color: var(--text); }
+.opening-meta { display: flex; flex-wrap: wrap; gap: 4px 0; padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--bg) 80%, transparent); font-size: var(--step-small); color: var(--text); }
 .opening-meta span + span::before { content: '·'; margin: 0 10px; color: var(--muted); }
+
+/* palavra gigante vazada que atravessa a crema */
+.opening-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17.5vw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--accent-ink) 80%, transparent);
+  opacity: var(--word, 0);
+  transform: translateX(calc((.5 - var(--word-x, 0)) * 16vw));
+  user-select: none;
+}
+
+/* marcadores de página: entram girando pelos lados, param e saem por cima */
+.bookmarks { position: absolute; inset: 0; visibility: hidden; }
+.show-marks .bookmarks { visibility: visible; }
+.bookmarks li {
+  /* cada um entra um pouco depois do outro */
+  --in: clamp(0, (var(--marks, 0) - var(--i) * .07) / .3, 1);
+  --go: clamp(0, (var(--marks, 0) - .78 - var(--i) * .02) / .16, 1);
+  --e: calc(1 - (1 - var(--in)) * (1 - var(--in)) * (1 - var(--in)));
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(calc((1 - var(--e)) * var(--from)), calc(var(--go) * var(--go) * -110vh)) rotate(calc(var(--r) + (1 - var(--e)) * var(--turn)));
+  filter: drop-shadow(0 14px 18px rgba(42, 20, 12, .34));
+}
+.bookmarks span {
+  display: block;
+  padding: .52em 1.9em .56em 1em;
+  background: var(--ink);
+  color: var(--accent-ink);
+  font-size: clamp(1.35rem, 2.5vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  /* ponta recortada de marcador de livro */
+  clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 50%, 100% 100%, 0 100%);
+}
+.bookmarks li:nth-child(1) { --x: 5vw; --y: 54%; --r: -6deg; --from: -70vw; --turn: -40deg; }
+.bookmarks li:nth-child(2) { --x: 61vw; --y: 38%; --r: -11deg; --from: 70vw; --turn: 50deg; }
+.bookmarks li:nth-child(3) { --x: 66vw; --y: 66%; --r: 14deg; --from: 60vw; --turn: -46deg; }
+.bookmarks li:nth-child(4) { --x: 19vw; --y: 79%; --r: 4deg; --from: -60vw; --turn: 38deg; }
+.bookmarks li:nth-child(even) span { background: var(--accent); }
+
+/* telas em pé (celular e tablet): texto centralizado em cima, xícara embaixo.
+   Segue a orientação, igual à câmera em pour.js. */
+@media (orientation: portrait) {
+  .opening { height: 400vh; height: 400svh; }
+  .opening-copy { align-content: start; justify-items: center; gap: 16px; inset: 0; width: auto; padding: clamp(84px, 13svh, 124px) 16px 0; text-align: center; }
+  .opening-title { font-size: clamp(2.6rem, 11.4vw, 5.5rem); }
+  .opening-pitch { display: grid; justify-items: center; max-width: 46ch; }
+  .opening-pitch p { font-size: 1rem; }
+  .opening-actions { justify-content: center; gap: 18px; margin-top: 18px; }
+  .opening-meta { padding: 6px 14px; font-size: 13px; }
+  .opening-meta span:last-child { display: none; }
+  .opening .scroll-cue { color: var(--accent-ink); }
+  .opening-word { font-size: 18.5vw; -webkit-text-stroke-width: 1.5px; }
+  .bookmarks li:nth-child(1) { --x: 4vw; --y: 50%; --r: -7deg; }
+  .bookmarks li:nth-child(2) { --x: 30vw; --y: 59%; --r: 5deg; }
+  .bookmarks li:nth-child(3) { --x: 8vw; --y: 69%; --r: -4deg; }
+  .bookmarks li:nth-child(4) { --x: 44vw; --y: 78%; --r: 8deg; }
+}
+/* celular deitado: só o essencial ao lado da xícara */
+@media (orientation: landscape) and (max-height: 520px) {
+  .opening-copy { gap: 14px; padding: 72px 0 12px; }
+  .opening-title { font-size: min(5vw, 2.6rem); }
+  .opening-pitch p { font-size: .95rem; line-height: 1.4; }
+  .opening-actions { margin-top: 14px; }
+  .opening-meta { display: none; }
+}
 
 /* ---------- cena 2: o preparo (o copo se forma de grãos ao lado) ---------- */
 .brewing {
@@ -113,15 +190,6 @@
 
 /* ---------- celular ---------- */
 @media (max-width: 900px) {
-  /* telas pequenas: título, texto e botões juntos no meio da tela */
-  .opening { justify-content: center; gap: 28px; padding: 84px 16px 40px; }
-  .opening-title { font-size: clamp(2.6rem, 11.4vw, 5.5rem); }
-  .opening-foot { gap: 16px; }
-  .opening-pitch p { font-size: 1rem; }
-  .opening-actions { gap: 18px; margin-top: 20px; }
-  .opening-meta { padding: 6px 14px; font-size: 13px; }
-  .opening-meta span:last-child { display: none; }
-
   .brewing { min-height: 210svh; padding: 0 16px; }
   .brewing-ghost { align-items: flex-start; justify-content: center; padding: 14svh 0 0; font-size: 24vw; text-align: center; }
   .brewing-copy {
@@ -139,8 +207,13 @@
   .brew-detail { margin-top: 14px; font-size: 15px; }
 }
 
-/* convite para rolar, no pé da abertura */
-.scroll-cue { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: var(--text); white-space: nowrap; padding: 8px 14px 8px calc(14px + .32em); background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 92%, transparent) 45%, transparent); transition: color .25s; }
+/* celulares baixos ou estreitos: sem a pílula de horários em cima da xícara, botões na mesma linha */
+@media (orientation: portrait) and (max-height: 720px) { .opening-meta { display: none; } }
+@media (max-width: 380px) { .opening-actions { gap: 14px; font-size: 14px; } .opening-actions .btn { padding-inline: 18px; font-size: 14px; } }
+
+/* convite para rolar, no pé da abertura: embaixo do texto no computador, no meio no celular */
+.scroll-cue { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: var(--text); white-space: nowrap; padding: 8px 14px 8px calc(14px + .32em); opacity: var(--text, 1); transition: color .25s; }
+@media (orientation: landscape) { .scroll-cue { left: 54.5vw; right: auto; bottom: 18px; margin: 0; padding-left: 0; grid-auto-flow: column; align-items: center; gap: 12px; } }
 .scroll-cue:hover { color: var(--accent); }
 .scroll-cue svg { animation: cue-bob 1.8s cubic-bezier(.45, 0, .55, 1) infinite; }
 @keyframes cue-bob { 0%, 100% { transform: translateY(-2px); opacity: .55; } 50% { transform: translateY(4px); opacity: 1; } }
@@ -149,4 +222,5 @@
 @media (prefers-reduced-motion: reduce) {
   .scroll-cue svg { animation: none; }
   .opening-title .line > span { animation: none; }
+  .opening { height: 100vh; height: 100svh; }
 }

@@ -1,9 +1,10 @@
 import './Duvidas.css'
 import { useState } from 'react'
 import Reveal from '../Reveal/Reveal.jsx'
-import { ArrowRight, Clock, Pin, Chat, Mail } from '../Icons/Icons.jsx'
+import { ArrowRight } from '../Icons/Icons.jsx'
 import { faqs } from '../../data/faq.js'
 import { units, hours, links, contact } from '../../data/site.js'
+import { objeto } from '../../utils/objetos.js'
 import foto from '../../assets/photos/torra.webp'
 
 // Contato: foto + quatro cartões de informação; abaixo, perguntas frequentes em sanfona.
@@ -11,10 +12,10 @@ export default function Duvidas() {
   const [open, setOpen] = useState(0)
   const u = units[0]
   const cards = [
-    { I: Clock, t: 'Horário', lines: hours.map((h) => `${h.label}: ${h.time.replace(' – ', ' às ')}`) },
-    { I: Pin, t: 'Endereço', lines: u.address.split(' · '), href: u.map },
-    { I: Chat, t: 'WhatsApp', lines: [contact.phone, 'Pedidos e reservas'], href: links.whatsapp },
-    { I: Mail, t: 'E-mail', lines: [contact.email], href: `mailto:${contact.email}` },
+    { obj: 'cavalete', t: 'Horário', lines: hours.map((h) => `${h.label}: ${h.time.replace(' – ', ' às ')}`) },
+    { obj: 'mapa', t: 'Endereço', lines: u.address.split(' · '), href: u.map },
+    { obj: 'celular', t: 'WhatsApp', lines: [contact.phone, 'Pedidos e reservas'], href: links.whatsapp },
+    { obj: 'carta', t: 'E-mail', lines: [contact.email], href: `mailto:${contact.email}` },
   ]
   return (
     <section className="tinted contact" id="contato" aria-labelledby="contact-title">
@@ -33,8 +34,8 @@ export default function Duvidas() {
             <Reveal as="h3" delay={80}>Estamos te esperando</Reveal>
             <Reveal as="p" delay={130}>Chegue sem reserva para um café rápido ou chame no WhatsApp para guardar a mesa grande do clube do livro.</Reveal>
             <ul className="contact-cards">
-              {cards.map(({ I, t, lines, href }, i) => {
-                const inner = <><span className="contact-ico"><I size={20} /></span><strong>{t}</strong>{lines.map((l) => <span key={l}>{l}</span>)}</>
+              {cards.map(({ obj, t, lines, href }, i) => {
+                const inner = <><img className="contact-obj" src={objeto(obj)} alt="" width="384" height="384" loading="lazy" decoding="async" /><strong>{t}</strong>{lines.map((l) => <span key={l}>{l}</span>)}</>
                 return (
                   <Reveal as="li" key={t} delay={180 + i * 80} variant="zoom">
                     {href ? <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{inner}</a> : <div>{inner}</div>}

@@ -13,9 +13,10 @@
 .agenda-list { display: grid; gap: 10px; }
 .agenda-item { border: 1px solid var(--border); border-radius: 18px; background: var(--bg); transition: background .35s, border-color .35s, box-shadow .35s; }
 .agenda-item.on { background: var(--surface); border-color: transparent; box-shadow: 0 16px 34px -26px rgba(74, 36, 18, .5); }
-.agenda-item button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; }
-.agenda-ico { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--tint); color: var(--accent); flex: none; transition: background .35s, color .35s, transform .5s var(--ease-out); }
-.agenda-item.on .agenda-ico { background: var(--accent); color: var(--accent-ink); transform: rotate(-8deg); }
+.agenda-item button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 16px 8px 10px; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; }
+.agenda-obj { width: 68px; height: 68px; flex: none; transition: transform .6s var(--ease-out); }
+.agenda-item button:hover .agenda-obj { transform: translateY(-2px) rotate(-4deg); }
+.agenda-item.on .agenda-obj { transform: scale(1.16) rotate(-4deg); }
 .agenda-name { display: grid; flex: 1; color: var(--ink); font-weight: 600; font-size: 1.05rem; }
 .agenda-name small { color: var(--muted); font-size: 13px; font-weight: 400; }
 .agenda-plus { position: relative; width: 14px; height: 14px; flex: none; }
@@ -25,7 +26,7 @@
 .agenda-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease-out); }
 .agenda-item.on .agenda-body { grid-template-rows: 1fr; }
 .agenda-body > div { overflow: hidden; }
-.agenda-body p { padding: 0 18px 18px 72px; color: var(--text); font-size: 15px; opacity: 0; transform: translateY(-6px); transition: opacity .35s, transform .45s var(--ease-out); }
+.agenda-body p { padding: 0 18px 18px 92px; color: var(--text); font-size: 15px; opacity: 0; transform: translateY(-6px); transition: opacity .35s, transform .45s var(--ease-out); }
 .agenda-item.on .agenda-body p { opacity: 1; transform: none; transition-delay: .12s; }
 .agenda-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 

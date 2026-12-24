@@ -13,8 +13,8 @@
 .story-numbers li { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 22px 12px; text-align: center; border-radius: 18px; transition: background .3s; }
 .story-numbers li:hover { background: var(--surface); }
 .story-numbers li + li { box-shadow: -1px 0 0 var(--border); }
-.story-ico { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 6px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); transition: transform .5s var(--ease-out); }
-.story-numbers li:hover .story-ico { transform: rotate(-12deg) scale(1.08); }
+.story-obj { width: clamp(88px, 9vw, 116px); height: auto; margin-bottom: 2px; transition: transform .6s var(--ease-out); }
+.story-numbers li:hover .story-obj { transform: translateY(-6px) rotate(-4deg) scale(1.07); }
 .story-numbers strong { color: var(--ink); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .story-numbers li > span:last-child { color: var(--muted); font-size: 14px; line-height: 1.4; max-width: 16ch; }
 .story-link { display: flex; justify-content: center; margin-top: 28px; }

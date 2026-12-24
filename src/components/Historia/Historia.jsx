@@ -2,12 +2,14 @@ import './Historia.css'
 import { Link } from 'react-router-dom'
 import Reveal from '../Reveal/Reveal.jsx'
 import CountUp from '../CountUp/CountUp.jsx'
-import { ArrowRight, Calendar, Cup, Book, Sparkles } from '../Icons/Icons.jsx'
+import { ArrowRight } from '../Icons/Icons.jsx'
 import { letter, numbers } from '../../data/home.js'
 import useInView from '../../utils/useInView.js'
+import { objeto } from '../../utils/objetos.js'
 import foto from '../../assets/photos/xicara-livro.webp'
 
-const icons = [Calendar, Cup, Book, Sparkles]
+// um objeto para cada número, na ordem de numbers
+const objects = ['despertador', 'v60', 'cappuccino', 'calendario']
 
 // A casa: título central, foto larga que abre como cortina e cartão de números por cima.
 export default function Historia() {
@@ -28,16 +30,13 @@ export default function Historia() {
         </div>
 
         <Reveal as="ul" className="story-numbers" delay={150}>
-          {numbers.map((n, i) => {
-            const I = icons[i]
-            return (
-              <li key={n.label}>
-                <span className="story-ico"><I size={20} /></span>
-                <strong><CountUp value={n.value} suffix={n.suffix} /></strong>
-                <span>{n.label}</span>
-              </li>
-            )
-          })}
+          {numbers.map((n, i) => (
+            <li key={n.label}>
+              <img className="story-obj" src={objeto(objects[i])} alt="" width="384" height="384" loading="lazy" decoding="async" />
+              <strong><CountUp value={n.value} suffix={n.suffix} /></strong>
+              <span>{n.label}</span>
+            </li>
+          ))}
         </Reveal>
         <Reveal className="story-link" delay={200}><Link to="/cardapio" className="link">Ver todos os itens do cardápio</Link></Reveal>
       </div>
