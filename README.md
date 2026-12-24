@@ -14,11 +14,11 @@ Landing page e cardápio digital de uma cafeteria com livraria. A entrada do sit
 
 <br />
 
-| Mergulho no café | Redemoinho com grãos |
-| :---: | :---: |
-| <img src="docs/imagens/coroa.jpg" alt="Coroa de café subindo na frente da frase sem pressa" /> | <img src="docs/imagens/redemoinho.jpg" alt="Redemoinho de café com grãos, gotas e marcadores de página" /> |
-| **Preparo: prensa francesa** | **Preparo: Hario V60** |
-| <img src="docs/imagens/preparos.jpg" alt="Seção Escolha o seu preparo com a xícara da prensa francesa" /> | <img src="docs/imagens/preparo-v60.jpg" alt="Seção Escolha o seu preparo com a xícara do Hario V60" /> |
+|                                             Mergulho no café                                              |                                            Redemoinho com grãos                                            |
+| :-------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------: |
+|      <img src="docs/imagens/coroa.jpg" alt="Coroa de café subindo na frente da frase sem pressa" />       | <img src="docs/imagens/redemoinho.jpg" alt="Redemoinho de café com grãos, gotas e marcadores de página" /> |
+|                                       **Preparo: prensa francesa**                                        |                                           **Preparo: Hario V60**                                           |
+| <img src="docs/imagens/preparos.jpg" alt="Seção Escolha o seu preparo com a xícara da prensa francesa" /> |   <img src="docs/imagens/preparo-v60.jpg" alt="Seção Escolha o seu preparo com a xícara do Hario V60" />   |
 
 <div align="center">
 
@@ -83,11 +83,11 @@ npm run dev
 
 O site abre em `http://localhost:5173`.
 
-| Comando | O que faz |
-| --- | --- |
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera a versão final em `dist/` |
-| `npm run preview` | Abre a versão final para conferir |
+| Comando           | O que faz                            |
+| ----------------- | ------------------------------------ |
+| `npm run dev`     | Inicia o servidor de desenvolvimento |
+| `npm run build`   | Gera a versão final em `dist/`       |
+| `npm run preview` | Abre a versão final para conferir    |
 
 ---
 
@@ -112,22 +112,3 @@ src/
 ├── styles/           tema, botões e estilos globais
 └── utils/            horário de funcionamento e carregamento de imagens
 ```
-
-### Onde editar o conteúdo
-
-| Arquivo | Conteúdo |
-| --- | --- |
-| `src/data/site.js` | Links, horários, endereço, contato e agenda |
-| `src/data/home.js` | Preparos, favoritos, novidades, história e depoimentos |
-| `src/data/menu.js` | Cardápio completo |
-| `src/data/faq.js` | Perguntas frequentes |
-
-O aviso de "Aberto agora" usa os horários de `src/utils/hours.js`. Se mudar o horário em `site.js`, mude lá também.
-
----
-
-## 🖼️ Créditos das Imagens
-
-- **Entrada, preparos e objetos:** imagens geradas por IA para este projeto.
-- **Fotos de ambiente:** bancos de imagem com licença livre. Autores, licenças e links estão em [`src/assets/photos/credits.json`](src/assets/photos/credits.json).
-- **Cardápio:** os prompts preparados para as fotos estão em [`docs/prompts-fotos-cardapio.md`](docs/prompts-fotos-cardapio.md).
