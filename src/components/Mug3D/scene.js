@@ -1,7 +1,8 @@
-// Cena 3D da abertura (three.js). Sem React aqui: o componente Mug3D só chama a API devolvida.
+// Cena da abertura (three.js): fotos em camadas na entrada (fotos.js) e, por cima, os grãos e o copo em 3D.
+// Sem React aqui: o componente Mug3D só chama a API devolvida.
 //   setProgress(p, q)
-//     q: 0 → 1, a primeira cena (pour.js): xícara, café caindo, respingo e redemoinho.
-//        Os grãos nascem no centro do redemoinho a partir de q = 0.54.
+//     q: 0 → 1, a primeira cena (fotos.js): xícara, café caindo, coroa e redemoinho.
+//        Os grãos nascem no centro do redemoinho a partir de q = 0.68.
 //     p: 0 → 1, a cena do preparo, que começa quando q termina:
 //                     0.00–0.08  grãos soltos flutuando sobre o redemoinho, que desce e sai da tela
 //                     0.06–0.50  os grãos voam em espiral e se encaixam, de baixo para cima, no formato do copo
@@ -13,7 +14,7 @@
 //   setActive(bool) liga/desliga o laço de quadros (fora da tela não desenha)
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { createPour } from './pour.js'
+import { createFotos } from './fotos.js'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const seg = (v, a, b) => clamp((v - a) / (b - a))
@@ -80,17 +81,28 @@ function drawSleeve(canvas, hex) {
   }
 }
 
-// grão de café: esfera achatada com o sulco no meio da face +z
+// grão de café: costas redondas, face +z quase plana com o sulco em S; a película clara fica no fundo do sulco
 function beanGeometry() {
-  const g = new THREE.SphereGeometry(1, 24, 16)
+  const g = new THREE.SphereGeometry(1, 34, 26)
+  g.rotateZ(Math.PI / 2) // os polos nas pontas do grão
   const p = g.attributes.position
   const v = new THREE.Vector3()
+  const color = new Float32Array(p.count * 3)
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i)
-    v.y *= 0.72; v.z *= 0.56
-    if (v.z > 0) v.z -= 0.2 * Math.exp(-(v.y * v.y) / 0.012) * (v.z / 0.56)
+    v.y *= 0.72
+    const front = Math.max(0, v.z)
+    v.z *= v.z > 0 ? 0.4 : 0.62
+    const line = v.y - 0.07 * Math.sin(v.x * 2.9)
+    const groove = Math.exp(-(line * line) / 0.0085) * Math.min(1, front * 1.8)
+    v.z -= 0.24 * groove
+    v.z += 0.012 * Math.sin(v.x * 9 + v.y * 5) * Math.sin(v.y * 11 - v.x * 3) // casca irregular
     p.setXYZ(i, v.x, v.y, v.z)
+    const skin = Math.exp(-(line * line) / 0.0016) * Math.min(1, front * 1.8)
+    const shade = 1 - 0.62 * (groove - skin * 0.9) + 0.1 * Math.sin(v.x * 13 + v.y * 7)
+    color[i * 3] = shade * (1 + skin * 0.9); color[i * 3 + 1] = shade * (1 + skin * 1.0); color[i * 3 + 2] = shade * (1 + skin * 0.9)
   }
+  g.setAttribute('color', new THREE.BufferAttribute(color, 3))
   g.computeVertexNormals()
   return g
 }
@@ -142,8 +154,6 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.autoClear = false
 
   const scene = new THREE.Scene()
@@ -215,18 +225,17 @@ export function createMugScene(canvas, { reduced = false } = {}) {
 
   // ---------- os grãos ----------
   const targets = cupTargets()
-  const startWide = canvas.clientWidth >= canvas.clientHeight
-  const pour = createPour(renderer, envTex, { wide: startWide })
+  const fotos = createFotos(renderer)
   const FREE = 26 // grãos que nunca pousam: ficam no ar e dão profundidade
   const COUNT = targets.length + FREE
-  const beanMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.25, envMapIntensity: 1.1 })
+  const beanMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5, specularIntensity: 0.7, clearcoat: 0.22, clearcoatRoughness: 0.36, envMapIntensity: 0.38 })
   const beans = new THREE.InstancedMesh(beanGeometry(), beanMat, COUNT)
   beans.frustumCulled = false
   beans.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
   scene.add(beans)
   // cada grão um pouco mais ou menos torrado
   const tint = new THREE.Color()
-  for (let i = 0; i < COUNT; i++) beans.setColorAt(i, tint.setHSL(0.055 + rand(-0.012, 0.012), rand(0.45, 0.62), rand(0.17, 0.3), THREE.SRGBColorSpace))
+  for (let i = 0; i < COUNT; i++) beans.setColorAt(i, tint.setHSL(0.055 + rand(-0.012, 0.012), rand(0.58, 0.74), rand(0.115, 0.185), THREE.SRGBColorSpace))
 
   const beanData = Array.from({ length: COUNT }, (_, i) => {
     const t = targets[i]
@@ -323,7 +332,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
 
     // ---------- fases ----------
-    const born = reduced ? 1 : seg(state.qS, 0.54, 0.86) // grãos saindo do redemoinho
+    const born = reduced ? 1 : seg(state.qS, 0.68, 0.94) // grãos saindo do redemoinho
     const release = reduced ? 0 : seg(p, 0.8, 1)
     const solid = reduced ? seg(p, 0.11, 0.13) : seg(p, 0.47, 0.57) * (1 - seg(p, 0.79, 0.83))
     const sw = state.swap
@@ -431,18 +440,14 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
     beans.instanceMatrix.needsUpdate = true
 
-    // cada cena é desenhada inteira uma vez assim que fica pronta: nada estreia na placa no meio da rolagem
-    if (first) {
-      pour.scene.traverse((o) => { o.visible = true })
-      renderer.render(pour.scene, pour.camera)
-    }
+    // o copo é desenhado uma vez assim que fica pronto: não estreia na placa no meio da rolagem
     if (cupReady === 1) { cupReady = 2; cup.visible = true; renderer.render(scene, camera); renderer.clear() }
     renderer.clear()
-    // a xícara e o redemoinho por trás, os grãos e o copo por cima
+    // as fotos por trás, os grãos e o copo por cima
     const out = seg(p, 0, 0.2)
     if (reduced ? p < 0.12 : out < 1) {
-      pour.update({ q: state.qS, out: reduced ? 0 : out, t: tt, aspect: camera.aspect, px: state.pxS, py: state.pyS })
-      renderer.render(pour.scene, pour.camera)
+      fotos.update({ q: reduced ? 0 : state.qS, out: reduced ? 0 : out, t: tt, w: canvas.clientWidth, h: canvas.clientHeight, px: state.pxS, py: state.pyS })
+      renderer.render(fotos.scene, fotos.camera)
       renderer.clearDepth()
     }
     if (born > 0 && cupReady) renderer.render(scene, camera)
@@ -454,7 +459,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   // e depois os grãos e o copo (cupReady: 0 compilando, 1 pronto, 2 já desenhado uma vez)
   let ready = false, gone = false, cupReady = 0
   const cupOpaque = (on) => { for (const mat of cupMats) mat.transparent = !on }
-  const compiling = renderer.compileAsync(pour.scene, pour.camera).catch(() => {})
+  const compiling = Promise.all([renderer.compileAsync(fotos.scene, fotos.camera), fotos.first]).catch(() => {})
     .then(() => {
       if (gone) return
       ready = true
@@ -499,7 +504,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
       ro.disconnect()
       // saiu da página com materiais ainda compilando: espera terminar para depois apagar
       compiling.then(() => {
-        pour.dispose()
+        fotos.dispose()
         scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.() })
         envTex.dispose()
         pmrem.dispose()

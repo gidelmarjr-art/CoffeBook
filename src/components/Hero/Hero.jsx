@@ -16,9 +16,9 @@ const seg = (v, a, b) => clamp((v - a) / (b - a))
 const bookmarks = ['Pequenos produtores', 'Torra média e clara', 'Moído na hora', 'Desde 2020']
 
 /*
-  Abertura com uma cena 3D só, presa à tela (sticky) enquanto a página rola:
-    1. (q) xícara de vidro ao lado do título; o café cai, a câmera mergulha na crema, o respingo sobe
-       em coroa e a crema vira um redemoinho de onde saem gotas e grãos;
+  Abertura com uma cena só, presa à tela (sticky) enquanto a página rola:
+    1. (q) foto da xícara de vidro ao lado do título; o café cai, a câmera mergulha na crema, o respingo
+       sobe em coroa e a superfície vira um redemoinho de onde saem gotas e grãos;
     2. (p) os grãos se encaixam um a um no formato de um copo de viagem, ao lado do texto do
        preparo; no fim da seção o copo se desfaz em grãos que voam para fora da tela.
   q: 0 no topo da página, 1 quando a seção do preparo aponta embaixo. p: 0 daí até 1 no fim dela.
@@ -48,11 +48,11 @@ export default function Hero() {
       const text = reduced ? 1 : 1 - seg(q, 0.03, 0.11)
       opening.style.setProperty('--text', text.toFixed(3))
       wrap.style.setProperty('--cup', reduced ? Number(p < 0.1) : text.toFixed(3))
-      opening.style.setProperty('--word', reduced ? 0 : (seg(q, 0.2, 0.28) * (1 - seg(q, 0.46, 0.54))).toFixed(3))
-      opening.style.setProperty('--word-x', seg(q, 0.2, 0.54).toFixed(3))
-      opening.style.setProperty('--marks', seg(q, 0.62, 1).toFixed(4))
+      wrap.style.setProperty('--word', reduced ? 0 : (seg(q, 0.44, 0.51) * (1 - seg(q, 0.6, 0.66))).toFixed(3))
+      wrap.style.setProperty('--word-x', seg(q, 0.44, 0.66).toFixed(3))
+      opening.style.setProperty('--marks', seg(q, 0.74, 1).toFixed(4))
       opening.classList.toggle('past-text', text < 0.02)
-      opening.classList.toggle('show-marks', !reduced && q > 0.62 && y < intro + window.innerHeight)
+      opening.classList.toggle('show-marks', !reduced && q > 0.74 && y < intro + window.innerHeight)
       // sem animação: troca direta da xícara para o copo do preparo, com a tela apagada no meio
       if (reduced && stageRef.current) stageRef.current.style.opacity = clamp(Math.abs(p - 0.12) / 0.06).toFixed(2)
     }
@@ -75,7 +75,8 @@ export default function Hero() {
     <div className="cinema" ref={wrapRef}>
       <div className="cinema-layer">
         <div className="cinema-canvas" ref={stageRef}>
-          <Mug3D ref={mugRef} method={brew} label={`Cena em 3D: café caindo numa xícara de vidro sobre livros, que vira um copo para viagem com a cinta do preparo ${brew.name}`} />
+          <p className="opening-word" aria-hidden="true">sem pressa</p>
+          <Mug3D ref={mugRef} method={brew} label={`Café caindo numa xícara de vidro sobre livros, que vira um copo para viagem com a cinta do preparo ${brew.name}`} />
         </div>
       </div>
 
@@ -103,7 +104,6 @@ export default function Hero() {
             <span>Role para explorar</span>
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
-          <p className="opening-word" aria-hidden="true">sem pressa</p>
           <ul className="bookmarks" aria-label="Nosso café">
             {bookmarks.map((b, i) => <li key={b} style={{ '--i': i }}><span>{b}</span></li>)}
           </ul>

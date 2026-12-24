@@ -1,23 +1,14 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import posterWide from '../../assets/abertura/xicara-larga.webp'
-import posterTall from '../../assets/abertura/xicara-alta.webp'
+import xicara from '../../assets/abertura/xicara.webp'
 
 // Carrega o three.js só quando o componente monta (o resto da página não espera por ele).
 // O pai fala com a cena pelo ref: setProgress, setMethod, setPointer.
-// Enquanto a cena 3D não fica pronta (ou se ela falhar), aparece uma imagem do primeiro quadro no mesmo lugar.
-// Se o enquadramento inicial mudar em pour.js (CAM_WIDE e CAM_TALL), as duas imagens precisam ser refeitas.
+// Enquanto a cena não fica pronta (ou se ela falhar), a foto da xícara já aparece no mesmo lugar (.mug3d-poster).
 const Mug3D = forwardRef(function Mug3D({ method, label }, ref) {
   const canvasRef = useRef(null)
   const apiRef = useRef(null)
   const queued = useRef({ target: 0, progress: 0, intro: 0, method })
   const [failed, setFailed] = useState(false)
-  const [poster] = useState(() => {
-    const aspect = window.innerWidth / window.innerHeight
-    // mesmo enquadramento da câmera em pour.js (deslocamento lateral e introZoom)
-    return aspect < 1
-      ? { src: posterTall, style: { left: '50%', height: '100%' } }
-      : { src: posterWide, style: { left: '24%', height: `${Math.min(1, Math.max(0.55, aspect / 1.7)) * 100}%` } }
-  })
 
   useImperativeHandle(ref, () => ({
     setTarget: (f) => { queued.current.target = f; apiRef.current?.setTarget(f) },
@@ -61,7 +52,7 @@ const Mug3D = forwardRef(function Mug3D({ method, label }, ref) {
   return (
     <div className="mug3d">
       {!failed && <canvas ref={canvasRef} role="img" aria-label={label} />}
-      <img className="mug3d-poster" src={poster.src} alt={failed ? 'Xícara de vidro com café sobre uma pilha de livros' : ''} style={poster.style} />
+      <img className="mug3d-poster" src={xicara} width="876" height="764" fetchpriority="high" alt={failed ? 'Xícara de vidro com café sobre uma pilha de livros' : ''} />
     </div>
   )
 })
