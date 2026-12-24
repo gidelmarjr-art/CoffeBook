@@ -144,25 +144,22 @@ const LAYERS = {
 }
 
 // textura pronta para a placa: decodificada fora da rolagem e enviada na hora (não estreia no meio dela)
-export function loadTexture(renderer, src) {
+export async function loadTexture(renderer, src) {
   const img = new Image()
   img.src = src
-  return img.decode()
-    // o navegador já entrega os pontos prontos (alfa multiplicado) fora da linha principal
-    .then(() => createImageBitmap(img, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).catch(() => img))
-    .then((source) => {
-    const t = new THREE.Texture(source)
-    t.colorSpace = THREE.NoColorSpace // as cores da foto vão direto para a tela
-    t.flipY = false
-    t.premultiplyAlpha = source === img // o bitmap já vem multiplicado
-    t.generateMipmaps = true
-    t.minFilter = THREE.LinearMipmapLinearFilter
-    t.anisotropy = 4
-    t.needsUpdate = true
-    renderer.initTexture(t)
-    source.close?.() // já está na placa
-    return t
-    })
+  await img.decode()
+  // o navegador já entrega os pontos prontos (alfa multiplicado), sem segurar a rolagem
+  const source = await createImageBitmap(img, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).catch(() => img)
+  const t = new THREE.Texture(source)
+  t.colorSpace = THREE.NoColorSpace // as cores da foto vão direto para a tela
+  t.flipY = false
+  t.premultiplyAlpha = source === img // o bitmap já vem multiplicado
+  t.generateMipmaps = true
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.anisotropy = 4
+  t.needsUpdate = true
+  renderer.initTexture(t)
+  return t
 }
 
 export function createFotos(renderer) {
