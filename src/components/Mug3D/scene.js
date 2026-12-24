@@ -1,20 +1,21 @@
-// Cena da abertura (three.js): fotos em camadas na entrada (fotos.js) e, por cima, os grãos e o copo em 3D.
-// Sem React aqui: o componente Mug3D só chama a API devolvida.
+// Cena da abertura (three.js): fotos em camadas na entrada (fotos.js), grãos em 3D e a foto da xícara do
+// preparo (preparo.js). Sem React aqui: o componente Mug3D só chama a API devolvida.
 //   setProgress(p, q)
 //     q: 0 → 1, a primeira cena (fotos.js): xícara, café caindo, coroa e redemoinho.
 //        Os grãos nascem no centro do redemoinho a partir de q = 0.68.
 //     p: 0 → 1, a cena do preparo, que começa quando q termina:
 //                     0.00–0.08  grãos soltos flutuando sobre o redemoinho, que desce e sai da tela
-//                     0.06–0.50  os grãos voam em espiral e se encaixam, de baixo para cima, no formato do copo
-//                     0.47–0.57  o copo fica sólido (os grãos afundam na superfície)
-//                     0.57–0.80  copo pronto, girando devagar ao lado do texto do preparo
-//                     0.80–1.00  o copo volta a ser grãos, que se soltam e voam para fora da tela
-//   setMethod(m)    { sleeve } cor da cinta do copo; trocar de preparo desmonta e remonta o copo
-//   setPointer(x,y) -1 → 1, inclina o copo e desloca os grãos soltos (paralaxe)
+//                     0.06–0.50  os grãos voam em espiral e se encaixam, de baixo para cima, no formato da xícara
+//                     0.43–0.58  a foto da xícara toma o lugar dos grãos, também de baixo para cima
+//                     0.58–0.78  xícara pronta ao lado do texto do preparo
+//                     0.78–1.00  a xícara volta a ser grãos, que se soltam e voam para fora da tela
+//   setMethod(m)    { id } preparo escolhido; trocar desmonta a xícara em grãos e monta a outra
+//   setPointer(x,y) -1 → 1, desloca os grãos soltos (paralaxe) e balança o café
 //   setActive(bool) liga/desliga o laço de quadros (fora da tela não desenha)
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { createFotos } from './fotos.js'
+import { createXicara } from './preparo.js'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const seg = (v, a, b) => clamp((v - a) / (b - a))
@@ -30,11 +31,21 @@ const FOV = 32
 const CAM = new THREE.Vector3(0, 0.5, 10)
 const LOOK = new THREE.Vector3(0, 0, 0)
 
-// copo de viagem: corpo cônico, cinta e tampa (medidas no espaço do copo, centro na altura 0)
-const H = 2.6, R0 = 0.74, R1 = 0.98, Y0 = -H / 2, Y1 = H / 2
-const radiusAt = (y) => lerp(R0, R1, (y - Y0) / H)
-const SLEEVE = [-0.42, 0.5]
-const BEAN = 0.125 // meio comprimento do grão, no tamanho do copo
+// xícara de grãos, com as proporções da foto: raio da borda = 1, base na altura 0 e borda na altura H
+const H = 2.08
+const PROFILE = [[0, 0.56], [0.06, 0.61], [0.16, 0.7], [0.3, 0.81], [0.46, 0.9], [0.62, 0.95], [0.8, 0.98], [1, 1]]
+const LEVEL = H - 0.27 // altura do café
+const HANDLE = [[0.94, 1.77], [1.22, 1.78], [1.42, 1.6], [1.47, 1.3], [1.37, 0.96], [1.15, 0.68], [0.84, 0.55]]
+const TILT = 0.19 // inclinação que casa com o ângulo da câmera nas fotos
+const BEAN = 0.105 // meio comprimento do grão na xícara
+const LOOSE = 0.125 // e solto no ar
+function radiusAt(y) {
+  const v = clamp(y / H)
+  let i = 1
+  while (i < PROFILE.length - 1 && PROFILE[i][0] < v) i++
+  const [a, ra] = PROFILE[i - 1], [b, rb] = PROFILE[i]
+  return lerp(ra, rb, (v - a) / (b - a))
+}
 
 // faixa do cabeçalho e centro do redemoinho, em coordenadas de tela aproximadas (-1 → 1): sem grãos ali
 function isBusy(fx, fy, fz) {
@@ -55,30 +66,6 @@ function softDot(size) {
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   return t
-}
-
-// cinta do copo: papel na cor do preparo, com a marca impressa duas vezes em volta
-function drawSleeve(canvas, hex) {
-  const g = canvas.getContext('2d')
-  const w = canvas.width, h = canvas.height
-  g.fillStyle = hex
-  g.fillRect(0, 0, w, h)
-  for (let i = 0; i < 2600; i++) { // fibra do papel
-    g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.05})`
-    g.fillRect(Math.random() * w, Math.random() * h, rand(1, 4), 1)
-  }
-  g.fillStyle = 'rgba(0,0,0,.12)'
-  for (let x = 0; x < w; x += 10) g.fillRect(x, 0, 2, h) // vincos do papelão ondulado
-  g.fillStyle = '#fbf1e6'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  for (const cx of [w * 0.25, w * 0.75]) {
-    g.font = `600 ${h * 0.25}px Outfit, system-ui, sans-serif`
-    g.fillText('CoffeBook', cx, h * 0.47)
-    g.font = `400 ${h * 0.09}px Outfit, system-ui, sans-serif`
-    g.fillText('CAFÉ  ·  LIVROS  ·  DESDE 2020', cx, h * 0.74)
-    g.fillRect(cx - w * 0.07, h * 0.22, w * 0.14, 3)
-  }
 }
 
 // grão de café: costas redondas, face +z quase plana com o sulco em S; a película clara fica no fundo do sulco
@@ -107,33 +94,44 @@ function beanGeometry() {
   return g
 }
 
-// pontos na superfície do copo (corpo + tampa), com normal e orientação do grão
+// pontos na superfície da xícara (parede, café e alça), com normal e orientação do grão
 function cupTargets() {
   const out = []
-  const slope = (R1 - R0) / H
   const up = new THREE.Vector3(0, 1, 0)
   const rows = Math.round(H / (BEAN * 1.38))
   for (let r = 0; r < rows; r++) {
-    const y = Y0 + (r + 0.5) * (H / rows)
-    const rad = radiusAt(y)
-    const n = Math.max(6, Math.round((Math.PI * 2 * rad) / (BEAN * 1.86)))
+    const y = (r + 0.5) * (H / rows)
+    const rad = radiusAt(y) * (1 - 0.055 * (y / H)) - BEAN * 0.8 // a borda fica mais perto da câmera: desconta a perspectiva e a grossura do grão
+    const slope = (radiusAt(y + 0.05) - radiusAt(y - 0.05)) / 0.1
+    const n = Math.round((Math.PI * 2 * rad) / (BEAN * 1.86))
     for (let i = 0; i < n; i++) {
       const a = ((i + (r % 2) * 0.5) / n) * Math.PI * 2 + rand(-0.04, 0.04)
       out.push({
         p: new THREE.Vector3(Math.cos(a) * rad, y, Math.sin(a) * rad),
         n: new THREE.Vector3(Math.cos(a), -slope, Math.sin(a)).normalize(),
         tilt: rand(-0.3, 0.3) + (r % 2 ? 0.25 : -0.25),
-        h: (y - Y0) / (H + 0.4),
       })
     }
   }
-  // tampa: dois anéis e o centro
-  for (const [rad, n, ly] of [[0.88, 18, 0.2], [0.52, 11, 0.32], [0.15, 3, 0.34]]) {
+  // superfície do café: anéis até o centro
+  for (const [rad, n] of [[0.78, 24], [0.56, 17], [0.34, 10], [0.12, 4]]) {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + rand(-0.05, 0.05)
-      out.push({ p: new THREE.Vector3(Math.cos(a) * rad, Y1 + ly, Math.sin(a) * rad), n: up.clone(), tilt: -a + rand(-0.3, 0.3), h: 0.92 + rand(0, 0.08) })
+      out.push({ p: new THREE.Vector3(Math.cos(a) * rad, LEVEL, Math.sin(a) * rad), n: up.clone(), tilt: -a + rand(-0.3, 0.3) })
     }
   }
+  // alça: duas fileiras de grãos ao longo da curva, à direita
+  const curve = new THREE.CatmullRomCurve3(HANDLE.map(([x, y]) => new THREE.Vector3(x, y, 0)))
+  const steps = Math.round(curve.getLength() / (BEAN * 1.25))
+  for (let i = 0; i <= steps; i++) {
+    const p = curve.getPointAt(i / steps)
+    for (const z of [-1, 1]) {
+      const side = new THREE.Vector3(p.x - 0.95, p.y - 1.2, 0).normalize().multiplyScalar(i % 2 ? 0.7 : -0.4)
+      side.z = z
+      out.push({ p: p.clone(), n: side.normalize(), tilt: rand(-0.4, 0.4) + 0.8 })
+    }
+  }
+  for (const t of out) t.h = t.p.y / H
   // orientação: face do sulco para fora, comprimento quase na horizontal
   const m = new THREE.Matrix4(), x = new THREE.Vector3(), y = new THREE.Vector3()
   for (const t of out) {
@@ -171,56 +169,17 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   rim.position.set(5, 2, -5)
   scene.add(key, rim, new THREE.AmbientLight(0xffffff, 0.35))
 
-  // ---------- o copo ----------
+  // ---------- a xícara do preparo: a foto e, no mesmo lugar, a forma onde os grãos se encaixam ----------
   const rig = new THREE.Group()
   scene.add(rig)
-  const cup = new THREE.Group()
-  rig.add(cup)
+  const xicara = createXicara(renderer)
+  scene.add(xicara.mesh)
 
-  // papel fosco cor de café no corpo; plástico com brilho na tampa
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x2b1912, roughness: 0.5, sheen: 0.4, sheenColor: 0x7a4a32, sheenRoughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.5, envMapIntensity: 1, side: THREE.DoubleSide, transparent: true })
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: 0x1a110c, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.35, side: THREE.DoubleSide, transparent: true })
-  const sleeveCanvas = document.createElement('canvas')
-  sleeveCanvas.width = 1024
-  sleeveCanvas.height = 256
-  drawSleeve(sleeveCanvas, '#a0441c')
-  const sleeveTex = new THREE.CanvasTexture(sleeveCanvas)
-  sleeveTex.colorSpace = THREE.SRGBColorSpace
-  sleeveTex.anisotropy = 4
-  const sleeveMat = new THREE.MeshStandardMaterial({ map: sleeveTex, roughness: 0.85, envMapIntensity: 0.8, transparent: true })
-  const holeMat = new THREE.MeshBasicMaterial({ color: 0x050302, transparent: true })
-  const cupMats = [bodyMat, lidMat, sleeveMat, holeMat]
-
-  const v2 = (pts) => pts.map(([x, y]) => new THREE.Vector2(x, y))
-  const body = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, Y0 + 0.06], [R0 - 0.05, Y0 + 0.06], [R0 - 0.04, Y0], [R0, Y0 + 0.02], [R1, Y1 - 0.02], [R1 + 0.01, Y1]]), 96), bodyMat)
-  // fundo com a borda enrolada do papel
-  const foot = new THREE.Mesh(new THREE.TorusGeometry(R0 - 0.01, 0.028, 12, 96), bodyMat)
-  foot.rotation.x = Math.PI / 2
-  foot.position.y = Y0 + 0.03
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(radiusAt(SLEEVE[1]) + 0.025, radiusAt(SLEEVE[0]) + 0.025, SLEEVE[1] - SLEEVE[0], 72, 1, true), sleeveMat)
-  sleeve.position.y = (SLEEVE[0] + SLEEVE[1]) / 2
-  // tampa: aba que abraça a borda, friso, canaleta e cúpula no meio (de fora para dentro)
-  const lid = new THREE.Mesh(new THREE.LatheGeometry(v2([
-    [1.0, Y1 - 0.1], [1.05, Y1 - 0.09], [1.065, Y1 - 0.04], [1.065, Y1 + 0.13], [1.045, Y1 + 0.2],
-    [0.99, Y1 + 0.225], [0.94, Y1 + 0.2], [0.9, Y1 + 0.165], [0.84, Y1 + 0.17], [0.78, Y1 + 0.215],
-    [0.66, Y1 + 0.29], [0.48, Y1 + 0.325], [0.24, Y1 + 0.34], [0, Y1 + 0.345],
-  ]), 96), lidMat)
-  // anel de brilho no friso da tampa
-  const bead = new THREE.Mesh(new THREE.TorusGeometry(0.995, 0.022, 10, 96), lidMat)
-  bead.rotation.x = Math.PI / 2
-  bead.position.y = Y1 + 0.21
-  // bico: abertura oval na canaleta, de frente para quem olha
-  const spout = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.14, 6, 12), holeMat)
-  spout.rotation.set(-Math.PI / 2 + 0.35, 0, Math.PI / 2)
-  spout.position.set(0, Y1 + 0.2, 0.79)
-  spout.scale.set(1, 1, 0.35)
-  cup.add(body, foot, sleeve, lid, bead, spout)
-
-  // sombra suave embaixo do copo
+  // sombra suave embaixo da xícara de grãos (a foto já traz a dela)
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: softDot(128), color: 0x2a140c, transparent: true, opacity: 0, depthWrite: false }))
   shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = Y0 - 0.02
-  shadow.scale.set(3.2, 3.2, 1)
+  shadow.position.y = -0.02
+  shadow.scale.set(2.6, 2.6, 1)
   rig.add(shadow)
 
   // ---------- os grãos ----------
@@ -239,7 +198,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
 
   const beanData = Array.from({ length: COUNT }, (_, i) => {
     const t = targets[i]
-    // só uma parte dos grãos do copo começa na tela; o resto vem de fora conforme a rolagem
+    // só uma parte dos grãos da xícara começa na tela; o resto vem de fora conforme a rolagem
     const outside = t && Math.random() < 0.93
     let fx, fy, fz
     if (outside) {
@@ -264,13 +223,13 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
   })
 
-  const state = { p: 0, pS: 0, q: 0, qS: 0, px: 0, py: 0, pxS: 0, pyS: 0, swap: 1, pending: null, sleeve: new THREE.Color(0xa0441c), sleeveT: new THREE.Color(0xa0441c), methodSet: false }
+  const state = { p: 0, pS: 0, q: 0, qS: 0, px: 0, py: 0, pxS: 0, pyS: 0, swap: 1, id: 'prensa', pending: null, seen: 0 }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qFree = new THREE.Quaternion(), qT = new THREE.Quaternion()
   const pos = new THREE.Vector3(), scl = new THREE.Vector3(), free = new THREE.Vector3(), tgt = new THREE.Vector3()
   const nW = new THREE.Vector3(), center = new THREE.Vector3(), rel = new THREE.Vector3(), toCam = new THREE.Vector3()
   const rigQ = new THREE.Quaternion(), yAxis = new THREE.Vector3(0, 1, 0)
   let active = false, raf = 0, last = 0, t = 0
-  let visW = 1, visH = 1, sleeveWait = 0
+  let visW = 1, visH = 1
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight
@@ -307,63 +266,54 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     const wide = camera.aspect > 1
     const tt = reduced ? 0 : t
 
+    // abriu a página já no preparo, ou pulou para lá: não atravessa a entrada inteira para chegar
+    if (first || Math.abs(state.q - state.qS) > 0.75) { state.qS = state.q; state.pS = state.p }
     state.pS = reduced ? state.p : damp(state.pS, state.p, 7, dt)
     state.qS = reduced ? state.q : damp(state.qS, state.q, 7, dt)
     state.pxS = damp(state.pxS, state.px, 3, dt)
     state.pyS = damp(state.pyS, state.py, 3, dt)
-    // troca de preparo (swap 0 → 1 em 2,4 s): o copo se desmonta em grãos, a cinta troca de cor
-    // enquanto ele está desmontado e os grãos montam o copo novo, de baixo para cima
+    // troca de preparo (swap 0 → 1 em 2,6 s): a xícara vira grãos e se desmonta; o preparo muda
+    // enquanto ela está desmontada e os grãos montam a xícara nova, de baixo para cima
     if (state.swap < 1) {
-      const before = state.swap
-      state.swap = Math.min(1, state.swap + dt / 2.4)
-      if (before < 0.5 && state.swap >= 0.5 && state.pending) {
-        state.sleeve.copy(state.pending); state.sleeveT.copy(state.pending); state.pending = null
-        drawSleeve(sleeveCanvas, '#' + state.sleeve.getHexString()); sleeveTex.needsUpdate = true
-      }
+      state.swap = Math.min(1, state.swap + dt / 2.6)
+      if (state.swap >= 0.5 && state.pending) { state.id = state.pending; state.pending = null }
     }
     const p = state.pS
-
-    // cor da cinta: redesenha a textura enquanto a cor muda
-    if (!state.sleeve.equals(state.sleeveT)) {
-      state.sleeve.lerp(state.sleeveT, 1 - Math.exp(-7 * dt))
-      const diff = Math.abs(state.sleeve.r - state.sleeveT.r) + Math.abs(state.sleeve.g - state.sleeveT.g) + Math.abs(state.sleeve.b - state.sleeveT.b)
-      if (diff < 0.004) state.sleeve.copy(state.sleeveT)
-      if ((sleeveWait += dt) > 0.05 || diff < 0.004) { drawSleeve(sleeveCanvas, '#' + state.sleeve.getHexString()); sleeveTex.needsUpdate = true; sleeveWait = 0 }
-    }
 
     // ---------- fases ----------
     const born = reduced ? 1 : seg(state.qS, 0.68, 0.94) // grãos saindo do redemoinho
     const release = reduced ? 0 : seg(p, 0.8, 1)
-    const solid = reduced ? seg(p, 0.11, 0.13) : seg(p, 0.47, 0.57) * (1 - seg(p, 0.79, 0.83))
+    const solid = reduced ? seg(p, 0.11, 0.13) : seg(p, 0.43, 0.58) * (1 - seg(p, 0.78, 0.87))
     const sw = state.swap
-    const swapSolid = sw < 0.5 ? 1 - seg(sw, 0, 0.1) : seg(sw, 0.9, 1)
-    const solidNow = solid * swapSolid
+    const swapSolid = sw < 0.5 ? 1 - seg(sw, 0, 0.16) : seg(sw, 0.84, 1)
+    // foto ainda carregando: a xícara continua de grãos até ela chegar
+    state.seen = xicara.has(state.id) ? (reduced ? 1 : Math.min(1, state.seen + dt * 2.5)) : 0
+    const solidNow = Math.min(solid * swapSolid, state.seen)
 
-    // ---------- pose do copo: ao lado do texto do preparo ----------
-    const s = wide ? 0.82 : 0.6
-    const cx = wide ? visW * 0.2 : 0
-    const cy = wide ? -0.15 : visH * 0.08
-    rig.position.set(cx, cy + easeIn(release) * visH * 0.7, 0)
+    // ---------- pose da xícara: ao lado do texto do preparo no computador, acima dele no celular ----------
+    const w = canvas.clientWidth, h = canvas.clientHeight, unit = h / visH // px de tela por unidade da cena
+    const textTop = Math.max(0.52 * h, h - 310) // o mesmo de .brewing-copy no celular (Hero.css)
+    const s = wide ? Math.min(1.35, visW * 0.46 / 2.64) : Math.min(visW * 0.84 / 2.64, (textTop - 100) / unit / 2.75)
+    const midY = wide ? h * 0.53 : 82 + (textTop - 82) / 2
+    const leave = easeIn(release)
+    rig.position.set((wide ? visW * (w > 900 ? 0.2 : 0.25) : 0) - 0.3 * s + state.pxS * 0.05, visH * (0.5 - midY / h) - 1.05 * s + leave * visH * 0.7, 0)
     rig.rotation.set(
-      0.16 + state.pyS * 0.1 - release * 0.5,
-      -0.6 + tt * 0.3 + p * 3.5 + state.pxS * 0.3 + easeIn(release) * 3,
-      -0.06 + release * 0.6,
+      TILT - leave * 0.5,
+      reduced ? 0 : -(1 - easeOut(seg(p, 0.06, 0.48))) * 2.6 + easeInOut(seg(sw, 0.08, 0.9)) * Math.PI * 2 + leave * 3,
+      rig.position.x * 0.019 + leave * 0.6,
     )
     const sc = s * (1 - release * 0.25)
     rig.scale.setScalar(sc)
     rig.updateMatrixWorld()
     rigQ.setFromRotationMatrix(rig.matrixWorld)
     center.setFromMatrixPosition(rig.matrixWorld)
-
-    for (const mat of cupMats) {
-      mat.opacity = solidNow
-      mat.transparent = solidNow < 1
-      mat.depthWrite = solidNow > 0.5
-    }
-    cup.visible = solidNow > 0.002
-    cup.scale.setScalar(lerp(0.965, 1, solidNow))
-    shadow.material.opacity = 0.3 * Math.max(solidNow, seg(p, 0.25, 0.5) * 0.6) * (1 - release)
-
+    // a xícara de cada foto tem a sua altura: a de grãos acompanha
+    const tall = xicara.heightOf(state.id)
+    xicara.update({ id: state.id, reveal: solidNow, base: center, camera, unit: unit * sc, w, h, t: tt, dt, push: reduced ? 0 : state.px - state.pxS })
+    // onde está o texto: à esquerda no computador, embaixo no celular. Os grãos desviam dele
+    const textX = -visW * 0.03, textY = visH * (0.5 - (textTop - 14) / h), avoid = reduced ? 0 : seg(p, 0.1, 0.26) * (1 - seg(release, 0, 0.3))
+    const midX = rig.position.x + 0.3 * s, midCup = rig.position.y + 1.05 * s
+    shadow.material.opacity = 0.26 * seg(p, 0.2, 0.45) * (1 - solidNow) * (1 - release) * (1 - 0.6 * Math.sin(Math.PI * sw))
 
     // ---------- grãos ----------
     toCam.copy(camera.position).sub(center).normalize()
@@ -380,7 +330,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
       qFree.setFromAxisAngle(b.axis, b.phase + tt * b.spin)
       // sai do centro do redemoinho girando em volta dele até o seu lugar no ar
       const g = seg(born, b.delay * 0.5, 0.7 + b.delay * 0.5)
-      // os que começam fora da tela só aparecem quando o copo vai se formar
+      // os que começam fora da tela só aparecem quando a xícara vai se formar
       const pop = reduced ? solid : b.outside ? seg(p, 0, 0.05) : g <= 0 ? 0 : easeOutBack(g)
       if (g < 1 && !reduced && !b.outside) {
         const e = easeOut(g)
@@ -388,23 +338,29 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         const x = free.x * Math.cos(a) - free.z * Math.sin(a), z = free.x * Math.sin(a) + free.z * Math.cos(a)
         free.set(x * e, lerp(-visH * 0.12, free.y, e), z * e)
       }
-      const freeSize = BEAN * b.s * freeScale * 1.3
+      const freeSize = LOOSE * b.s * freeScale * 1.3
       let size
 
       if (!b.t) {
-        // grãos livres: se afastam enquanto o copo se forma e voam na saída
+        // grãos livres: se afastam enquanto a xícara se forma e voam na saída
         const clear = seg(p, 0.1, 0.5)
         // no preparo, sobram poucos e longe do texto: à direita no computador, no alto no celular
         pos.copy(free)
         if (wide) pos.x = lerp(pos.x, visW * 0.06 + Math.abs(pos.x) * 0.85, clear)
         else pos.y = lerp(pos.y, visH * 0.04 + Math.abs(pos.y) * 0.8, clear)
+        // e nunca atrás nem na frente da xícara: contornam por fora
+        const near = 1 - pos.z / CAM.z, rx = 1.6 * s * near, ry = 1.5 * s * near
+        const dx = (pos.x - midX * near) / rx, dy = (pos.y - midCup * near) / ry, dist = Math.cbrt(Math.abs(dx) ** 3 + Math.abs(dy) ** 3)
+        if (dist < 1) { const push = (1 / Math.max(dist, 0.05) - 1) * clear; pos.x += dx * rx * push; pos.y += dy * ry * push }
         pos.z += release * 5 * b.out
         pos.y += release * visH * 0.35 * (b.fy + 0.6)
         size = freeSize * 1.15 * pop * lerp(1, b.keep && wide ? 0.8 : 0, seg(p, 0.1, 0.4))
         q.copy(qFree)
       } else {
-        // alvo no mundo: ponto do copo e normal girando junto com o copo
-        tgt.copy(b.t.p).applyMatrix4(rig.matrixWorld)
+        // alvo no mundo: ponto da xícara e normal girando junto com ela
+        tgt.copy(b.t.p)
+        tgt.y *= tall
+        tgt.applyMatrix4(rig.matrixWorld)
         nW.copy(b.t.n).applyQuaternion(rigQ)
         // encaixe escalonado: de baixo para cima
         const a0 = 0.06 + b.d * 0.3
@@ -415,20 +371,26 @@ export function createMugScene(canvas, { reduced = false } = {}) {
         // saída: o grão se solta pela normal e vem na direção da câmera
         const r = reduced ? 0 : easeIn(seg(release, b.out * 0.35, 0.65 + b.out * 0.35))
 
-        // caminho: gira em volta do eixo do copo enquanto chega, com um arco
+        // caminho: gira em volta do eixo da xícara enquanto chega, com um arco
         rel.copy(tgt).sub(center).applyAxisAngle(yAxis, (1 - a) * b.swirl + off * b.swirl * 0.6)
         pos.copy(center).add(rel).lerp(free, 1 - a)
         pos.y += Math.sin(Math.PI * a) * 0.6 * (1 - b.d)
-        // no celular os grãos se espalham menos, para não cobrir o texto embaixo do copo
+        // no celular os grãos se espalham menos, para não cobrir o texto embaixo da xícara
         const spread = off * (wide ? 1 : 0.55)
         pos.addScaledVector(nW, spread * (1.4 + b.out * 2.2))
         pos.y += spread * (Math.abs(b.fy) * 0.6 + 0.4)
         pos.addScaledVector(nW, r * (2.5 + b.out * 4)).addScaledVector(toCam, r * b.out * 3.5)
 
+        // volta como num espelho, cada um a partir de um ponto, para não formar uma parede de grãos
+        const near = 1 - pos.z / CAM.z // o mesmo limite na tela, para grãos perto ou longe da câmera
+        const loose = 1 - a * (1 - off), edge = wide ? textX * near + b.delay * 1.6 * loose : textY * near + b.delay * 0.7 * loose
+        if (wide && pos.x < edge) pos.x = lerp(pos.x, edge + (edge - pos.x) * (0.35 + b.out * 0.8), avoid)
+        else if (!wide && pos.y < edge) pos.y = lerp(pos.y, edge + (edge - pos.y) * (0.35 + b.out * 0.8), avoid)
+
         qT.copy(b.t.q).premultiply(rigQ)
         q.copy(qFree).slerp(qT, a * (1 - r * 0.8) * (1 - off * 0.85))
-        // ao ficar sólido o grão afunda na parede do copo (volta a aparecer na saída)
-        const sink = solidNow
+        // a foto sobe pela xícara e cada grão some quando ela passa por ele (e volta a aparecer na saída)
+        const sink = clamp((solidNow * 1.4 - 0.1 - b.t.h) / 0.24)
         size = lerp(freeSize, BEAN * sc * b.s, a) * pop * (1 - sink) * (1 + r * 1.3)
       }
 
@@ -440,13 +402,13 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     }
     beans.instanceMatrix.needsUpdate = true
 
-    // o copo é desenhado uma vez assim que fica pronto: não estreia na placa no meio da rolagem
-    if (cupReady === 1) { cupReady = 2; cup.visible = true; renderer.render(scene, camera); renderer.clear() }
+    // grãos e xícara são desenhados uma vez assim que ficam prontos: não estreiam na placa no meio da rolagem
+    if (cupReady === 1) { cupReady = 2; const seen = xicara.mesh.visible; xicara.mesh.visible = true; renderer.render(scene, camera); xicara.mesh.visible = seen; renderer.clear() }
     renderer.clear()
-    // as fotos por trás, os grãos e o copo por cima
+    // as fotos da entrada por trás, os grãos e a xícara por cima
     const out = seg(p, 0, 0.2)
     if (reduced ? p < 0.12 : out < 1) {
-      fotos.update({ q: reduced ? 0 : state.qS, out: reduced ? 0 : out, t: tt, w: canvas.clientWidth, h: canvas.clientHeight, px: state.pxS, py: state.pyS })
+      fotos.update({ q: reduced ? 0 : state.qS, out: reduced ? 0 : out, t: tt, w, h, px: state.pxS, py: state.pyS })
       renderer.render(fotos.scene, fotos.camera)
       renderer.clearDepth()
     }
@@ -456,18 +418,15 @@ export function createMugScene(canvas, { reduced = false } = {}) {
   }
 
   // compila os materiais em segundo plano, para a rolagem não travar: primeiro a xícara, que já aparece,
-  // e depois os grãos e o copo (cupReady: 0 compilando, 1 pronto, 2 já desenhado uma vez)
+  // e depois os grãos e a xícara do preparo (cupReady: 0 compilando, 1 pronto, 2 já desenhado uma vez)
   let ready = false, gone = false, cupReady = 0
-  const cupOpaque = (on) => { for (const mat of cupMats) mat.transparent = !on }
   const compiling = Promise.all([renderer.compileAsync(fotos.scene, fotos.camera), fotos.first]).catch(() => {})
     .then(() => {
       if (gone) return
       ready = true
       if (active) start()
-      cupOpaque(true)
-      const solid = renderer.compileAsync(scene, camera)
-      cupOpaque(false)
-      return Promise.all([solid, renderer.compileAsync(scene, camera)])
+      fotos.rest.catch(() => {}).then(() => { if (!gone) xicara.load(state.pending || state.id) })
+      return renderer.compileAsync(scene, camera)
     })
     .catch(() => {})
     .then(() => { if (!gone) cupReady = 1 })
@@ -478,19 +437,16 @@ export function createMugScene(canvas, { reduced = false } = {}) {
     setProgress(v, q = 1) { state.p = clamp(v); state.q = clamp(q) },
     setTarget() {},
     setPointer(x, y) { state.px = x; state.py = y },
-    setMethod({ sleeve: hex } = {}) {
-      if (!hex) return
-      const animate = state.methodSet && !reduced && state.p > 0.4 && state.p < 0.8
-      if (animate) {
-        state.pending = new THREE.Color(hex)
-        // já montando o copo anterior? volta para a fase de desmontar, no ponto equivalente
-        if (state.swap >= 0.5) state.swap = state.swap >= 1 ? 0 : Math.max(0.1, 1 - state.swap)
+    setMethod({ id } = {}) {
+      if (!id || id === (state.pending || state.id)) return
+      if (!reduced && state.p > 0.4 && state.p < 0.8) {
+        state.pending = id
+        // já montando a xícara anterior? volta para a fase de desmontar, no ponto equivalente
+        if (state.swap >= 0.5) state.swap = state.swap >= 1 ? 0 : Math.max(0.16, 1 - state.swap)
       } else {
         state.pending = null
-        state.sleeveT.set(hex)
-        if (!state.methodSet || reduced) { state.sleeve.set(hex); drawSleeve(sleeveCanvas, hex); sleeveTex.needsUpdate = true }
+        state.id = id
       }
-      state.methodSet = true
     },
     setActive(on) {
       active = on
@@ -505,6 +461,7 @@ export function createMugScene(canvas, { reduced = false } = {}) {
       // saiu da página com materiais ainda compilando: espera terminar para depois apagar
       compiling.then(() => {
         fotos.dispose()
+        xicara.dispose()
         scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.() })
         envTex.dispose()
         pmrem.dispose()

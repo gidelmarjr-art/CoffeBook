@@ -19,8 +19,8 @@ const bookmarks = ['Pequenos produtores', 'Torra média e clara', 'Moído na hor
   Abertura com uma cena só, presa à tela (sticky) enquanto a página rola:
     1. (q) foto da xícara de vidro ao lado do título; o café cai, a câmera mergulha na crema, o respingo
        sobe em coroa e a superfície vira um redemoinho de onde saem gotas e grãos;
-    2. (p) os grãos se encaixam um a um no formato de um copo de viagem, ao lado do texto do
-       preparo; no fim da seção o copo se desfaz em grãos que voam para fora da tela.
+    2. (p) os grãos se encaixam um a um no formato de uma xícara, ao lado do texto do preparo, com o café
+       na cor de cada método; no fim da seção a xícara se desfaz em grãos que voam para fora da tela.
   q: 0 no topo da página, 1 quando a seção do preparo aponta embaixo. p: 0 daí até 1 no fim dela.
 */
 export default function Hero() {
@@ -53,7 +53,7 @@ export default function Hero() {
       opening.style.setProperty('--marks', seg(q, 0.74, 1).toFixed(4))
       opening.classList.toggle('past-text', text < 0.02)
       opening.classList.toggle('show-marks', !reduced && q > 0.74 && y < intro + window.innerHeight)
-      // sem animação: troca direta da xícara para o copo do preparo, com a tela apagada no meio
+      // sem animação: troca direta da xícara da entrada para a do preparo, com a tela apagada no meio
       if (reduced && stageRef.current) stageRef.current.style.opacity = clamp(Math.abs(p - 0.12) / 0.06).toFixed(2)
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(update) }
@@ -76,7 +76,7 @@ export default function Hero() {
       <div className="cinema-layer">
         <div className="cinema-canvas" ref={stageRef}>
           <p className="opening-word" aria-hidden="true">sem pressa</p>
-          <Mug3D ref={mugRef} method={brew} label={`Café caindo numa xícara de vidro sobre livros, que vira um copo para viagem com a cinta do preparo ${brew.name}`} />
+          <Mug3D ref={mugRef} method={brew} label={`Café caindo numa xícara de vidro sobre livros, que vira uma xícara com o café do preparo ${brew.name}`} />
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default function Hero() {
         <div className="brewing-copy">
           <Reveal className="badge">Preparos</Reveal>
           <Reveal as="h2" id="brewing-title">Escolha o seu preparo</Reveal>
-          <Reveal as="p" delay={80} className="brewing-note">Cada copo começa com grãos especiais de pequenos produtores, moídos na hora para o método que você escolher.</Reveal>
+          <Reveal as="p" delay={80} className="brewing-note">Cada xícara começa com grãos especiais de pequenos produtores, moídos na hora para o método que você escolher.</Reveal>
           <Reveal delay={160}>
             <div className="brews" role="radiogroup" aria-label="Método de preparo">
               {brews.map((b) => (

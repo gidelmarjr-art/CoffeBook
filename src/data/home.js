@@ -1,13 +1,13 @@
 // Conteúdo da página inicial (CoffeBook é FICTÍCIO; nomes e textos são exemplos para portfólio).
 // Preços e volumes batem com src/data/menu.js.
 
-// Preparos que o visitante escolhe ao lado do copo 3D. sleeve = cor da cinta do copo na cena.
+// Preparos que o visitante escolhe ao lado da xícara. id = foto da xícara em src/assets/preparo.
 export const brews = [
-  { id: 'prensa', img: 'prensa', name: 'Prensa francesa', volume: '300 ml', price: 'R$17', sleeve: '#a0441c',
+  { id: 'prensa', img: 'prensa', name: 'Prensa francesa', volume: '300 ml', price: 'R$17',
     desc: 'Quatro minutos de infusão. Corpo denso, aroma de chocolate e uma borra fina no fundo.' },
-  { id: 'v60', img: 'v60', name: 'Hario V60', volume: '150 ml', price: 'R$14', sleeve: '#b98a57',
+  { id: 'v60', img: 'v60', name: 'Hario V60', volume: '150 ml', price: 'R$14',
     desc: 'Filtrado em papel, servido limpo. Dá para ver a luz atravessar a xícara.' },
-  { id: 'coador', img: 'coado', name: 'Coador de pano', volume: '80 ml', price: 'R$7', sleeve: '#3d5546',
+  { id: 'coador', img: 'coado', name: 'Coador de pano', volume: '80 ml', price: 'R$7',
     desc: 'O jeito da casa da avó: doce, leve e passado na hora, no pano que a gente ferve todo dia.' },
 ]
 
